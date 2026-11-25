@@ -4,7 +4,7 @@
   /*
    * THEMING
    * • Bake a theme — append CSS after the defaults between DECK THEME START/END (cascade; :root; dual-theme adds html[data-theme="dark"] inside the same block), or set deck.json `theme`. Unspecified tokens keep shell defaults.
-   * • Override (preview / present) — shortcut C injects CSS into <style id="hptxCustomThemeStyle"> on top of defaults + bake (browser only; not written into the build).
+   * • Override (preview / present) — shortcut , injects CSS into <style id="hptxCustomThemeStyle"> on top of defaults + bake (browser only; not written into the build).
    *   If a theme hides the gear, keyboard C still opens Settings.
    * • Default look — :root uses light surfaces; <html data-theme="dark"> overrides for dark mode.
    * • Toggle default — <html data-theme="light"> (same as omitting dark); preference saved in localStorage when the browser allows it.

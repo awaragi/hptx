@@ -78,17 +78,17 @@ async function boot(files: Record<string, string> = DECK) {
 }
 
 describe('speak timer', () => {
-  it('toggles with S, persists, and clears on S off', async () => {
+  it('toggles with T, persists, and clears on T off', async () => {
     const { Timer, key, Deck, flash, doc } = await boot();
     expect(Timer.isOn()).toBe(false);
     Deck.goToKey('timed');
     Timer.useFakeNow(0);
-    key('s');
+    key('t');
     expect(Timer.isOn()).toBe(true);
     expect(doc.defaultView!.localStorage.getItem('hptx/o/timer')).toBe('true');
     expect(flash().classList.contains('is-flash-start')).toBe(true);
     expect(Timer.snapshot().live).toBe('2:00');
-    key('s');
+    key('t');
     expect(Timer.isOn()).toBe(false);
     expect(doc.defaultView!.localStorage.getItem('hptx/o/timer')).toBe('false');
     expect(flash().classList.contains('is-flash-end')).toBe(true);
@@ -111,7 +111,7 @@ describe('speak timer', () => {
     expect(flash().classList.contains('is-locked')).toBe(false);
   });
 
-  it('warns at 60s and 30s, locks with + overtime, and Shift+S resets', async () => {
+  it('warns at 60s and 30s, locks with + overtime, and Shift+T resets', async () => {
     const { Timer, Deck, flash, key } = await boot();
     Deck.goToKey('timed');
     Timer.useFakeNow(0);
@@ -129,7 +129,7 @@ describe('speak timer', () => {
     expect(Timer.snapshot().live).toBe('+0:00');
     Timer.advanceMs(15_000);
     expect(Timer.snapshot().live).toBe('+0:15');
-    key('S', { shiftKey: true });
+    key('T', { shiftKey: true });
     expect(Timer.isOn()).toBe(true);
     expect(Timer.clock()?.locked).toBe(false);
     expect(flash().classList.contains('is-locked')).toBe(false);

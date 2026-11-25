@@ -189,13 +189,13 @@ speaker notes window.
   Omit it (or pass a non-positive / non-integer value) to hide the label.
   Head `<meta>` stays ignored; put the estimate on the module, not in
   `<head>`.
-- **Speak timer**: optional presenter mode (`S` or the Timer switch beside
+- **Speak timer**: optional presenter mode (`T` or the Timer switch beside
   theme on the home page / notes toolbar; stored under the slug-scoped `timer` pref). When on,
   each content slide starts a clock — countdown from `estimatedMinutes`, or
   count-up as `+m:ss` when there is no estimate. Notes show the live readout;
   the deck canvas uses a subtle 1px border flash (start: fade-in then snap
   off; warnings at 60s/30s: snap on then fade out; lock on at overtime).
-  `⇧S` restarts the current slide’s clock; `S` again turns mode off and
+  `⇧T` restarts the current slide’s clock; `T` again turns mode off and
   clears visuals.
 - **Styling**: the shell styles the notes window with the deck's theme. Slide
   CSS does not reach it.
@@ -267,7 +267,7 @@ style tag on top of both.
   Shell defaults are good for most decks — omit them in `theme.css` unless
   you need to change chrome. Theme / timer / clicker toggles use the same
   lock pattern (`flex` \| `none`): `none` hides the control and disables the
-  matching shortcut / Settings control (`T`, `S`, clicker). Defaults live in
+  matching shortcut / Settings control (`A`, `T`, `K`). Defaults live in
   one clustered block at the top of the `DECK THEME` region in
   `slide-contract.css`; copy only the tokens you override. Placement enums
   use `block-start` / `block-end` and `inline-start` / `inline-end` only (not

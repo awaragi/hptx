@@ -179,7 +179,7 @@ describe('agenda toggle (jsdom)', () => {
 });
 
 describe('theme toggle chrome (jsdom)', () => {
-  it('shows the theme toggle only on the home page; T still works on content slides', async () => {
+  it('shows the theme toggle only on the home page; A still works on content slides', async () => {
     const { doc, Deck, key } = await boot(DECK);
     const wrap = doc.getElementById('themeToggleWrap') as HTMLElement;
     expect(doc.documentElement.classList.contains('is-deck-home')).toBe(true);
@@ -189,7 +189,7 @@ describe('theme toggle chrome (jsdom)', () => {
     Deck.goTo(1);
     expect(doc.documentElement.classList.contains('is-deck-home')).toBe(false);
     expect(doc.defaultView!.getComputedStyle(wrap).display).toBe('none');
-    key('t');
+    key('a');
     expect(doc.documentElement.getAttribute('data-theme')).not.toBe(before);
 
     Deck.goTo(0);
@@ -197,12 +197,12 @@ describe('theme toggle chrome (jsdom)', () => {
     expect(doc.defaultView!.getComputedStyle(wrap).display).not.toBe('none');
   });
 
-  it('disables T when the theme locks the toggle token', async () => {
+  it('disables A when the theme locks the toggle token', async () => {
     const { doc, key } = await boot(DECK, {
       stored: { 'hptx/o/custom-theme-css': ':root { --brand: #654321; --deck-theme-toggle-display: none; }' },
     });
     const before = doc.documentElement.getAttribute('data-theme');
-    key('t');
+    key('a');
     expect(doc.documentElement.getAttribute('data-theme')).toBe(before);
     expect((doc.getElementById('themeCheckbox') as HTMLInputElement).disabled).toBe(true);
   });
@@ -213,7 +213,7 @@ describe('Settings theme (jsdom)', () => {
 
   it('exposes Theme, Slides, Playback, Help, and Reset tabs', async () => {
     const { doc, key } = await boot(DECK);
-    key('c');
+    key(',');
     const labels = [...doc.querySelectorAll('.tc-tabs .tc-tab')].map((el) => el.textContent?.trim());
     expect(labels).toEqual(['Theme', 'Slides', 'Playback', 'Help', 'Reset']);
     expect(doc.getElementById('tcPanelTheme')).not.toBeNull();
@@ -222,19 +222,21 @@ describe('Settings theme (jsdom)', () => {
     expect(doc.getElementById('tcThemeInstructions')).not.toBeNull();
     expect(doc.getElementById('tcPanelHelp')).not.toBeNull();
     expect(doc.getElementById('tcPanelHelp')?.textContent).toMatch(/0–9/);
+    expect(doc.getElementById('tcPanelHelp')?.textContent).toMatch(/Navigate/);
+    expect(doc.getElementById('tcPanelHelp')?.textContent).toMatch(/Jump/);
     expect(doc.getElementById('tcPanelHelp')?.textContent).not.toMatch(/\bHome\b/);
     expect(doc.getElementById('tcPanelPrompt')).toBeNull();
     expect(doc.getElementById('tcPanelDelivery')).toBeNull();
   });
 
-  it('opens Help on ? and Theme on C; Playback mirrors theme and timer', async () => {
+  it('opens Help on ? and Theme on comma; Playback mirrors theme and timer', async () => {
     const { doc, key, Deck } = await boot(DECK);
     key('?');
     expect(doc.getElementById('themeCustomizer')?.classList.contains('open')).toBe(true);
     expect(doc.getElementById('tcTabHelp')?.getAttribute('aria-selected')).toBe('true');
     expect(doc.getElementById('tcPanelHelp')?.hidden).toBe(false);
     key('Escape');
-    key('c');
+    key(',');
     expect(doc.getElementById('tcTabTheme')?.getAttribute('aria-selected')).toBe('true');
     (doc.getElementById('tcTabPlayback') as HTMLButtonElement).click();
     const dark = doc.getElementById('tcDarkMode') as HTMLInputElement;
@@ -251,6 +253,19 @@ describe('Settings theme (jsdom)', () => {
     expect(doc.defaultView!.getComputedStyle(doc.getElementById('clickerToggleWrap')!).display).not.toBe('none');
     Deck.goTo(1);
     expect(doc.defaultView!.getComputedStyle(doc.getElementById('clickerToggleWrap')!).display).toBe('none');
+  });
+
+  it('does not open Settings on former C; K toggles clicker', async () => {
+    const { doc, key, Deck, dom } = await boot(DECK);
+    key('c');
+    expect(doc.getElementById('themeCustomizer')?.classList.contains('open')).toBe(false);
+    expect(Deck.clickerMode()).toBe(false);
+    key('k');
+    expect(Deck.clickerMode()).toBe(true);
+    expect(dom.window.localStorage.getItem('hptx/o/clicker')).toBe('true');
+    expect((doc.getElementById('clickerCheckbox') as HTMLInputElement).checked).toBe(true);
+    key('k');
+    expect(Deck.clickerMode()).toBe(false);
   });
 
   it('syncs the home clicker toggle with Playback', async () => {
@@ -270,7 +285,7 @@ describe('Settings theme (jsdom)', () => {
 
   it('rejects a pasted theme that uses other token names instead of --brand', async () => {
     const { doc, key } = await boot(DECK);
-    key('c');
+    key(',');
     (doc.getElementById('tcPasteIn') as HTMLTextAreaElement).value = OTHER_NAMES;
     (doc.getElementById('tcApplyBtn') as HTMLButtonElement).click();
     expect(doc.getElementById('tcStatus')?.textContent).toBe('Theme must set --brand (primary CTA).');
@@ -279,7 +294,7 @@ describe('Settings theme (jsdom)', () => {
 
   it('explains theming through deck.json and a build', async () => {
     const { doc, key } = await boot(DECK);
-    key('c');
+    key(',');
     const text = (doc.getElementById('tcThemeInstructions') as HTMLTextAreaElement).value;
     expect(text).toContain('deck.json');
     expect(text).toContain('npm run build');
@@ -299,7 +314,7 @@ describe('Settings theme (jsdom)', () => {
       }),
       't.css': ':root { --brand: #16a34a; }',
     });
-    key('c');
+    key(',');
     const prompt = (doc.getElementById('tcPromptOut') as HTMLTextAreaElement).value;
     const baseline = prompt.slice(prompt.indexOf('Current :root baseline'));
     expect(baseline).toMatch(/--brand:\s*#16a34a/);

@@ -260,12 +260,12 @@ describe('speaker notes window (jsdom)', () => {
     const before = mode();
     expect(nd().documentElement.getAttribute('data-theme')).toBe(before);
     expect(sw().checked).toBe(before === 'dark');
-    notesKey('t');
+    notesKey('a');
     const after = mode();
     expect(after).not.toBe(before);
     expect(nd().documentElement.getAttribute('data-theme')).toBe(after);
     expect(sw().checked).toBe(after === 'dark');
-    key('t');
+    key('a');
     expect(sw().checked).toBe(before === 'dark');
     sw().click();
     expect(mode()).toBe(after);
@@ -299,6 +299,18 @@ describe('speaker notes window (jsdom)', () => {
     settings().click();
     expect(Deck.clickerMode()).toBe(true);
     expect(nw().checked).toBe(true);
+  });
+
+  it('forwards comma and K from the notes window', async () => {
+    const { key, notesKey, doc, Deck, dom } = await boot(DECK);
+    key('n');
+    notesKey(',');
+    expect(doc.getElementById('themeCustomizer')?.classList.contains('open')).toBe(true);
+    key('Escape');
+    expect(Deck.clickerMode()).toBe(false);
+    notesKey('k');
+    expect(Deck.clickerMode()).toBe(true);
+    expect(dom.window.localStorage.getItem('hptx/o/clicker')).toBe('true');
   });
 
   it('shows the disconnected banner when the deck window is gone', async () => {

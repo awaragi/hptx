@@ -144,7 +144,7 @@
   .deck-settings-btn.is-not-agenda{ visibility:hidden; opacity:0; pointer-events:none; }
   .deck-settings-btn:focus-visible{ outline:2px solid rgba(var(--brand-rgb),.35); outline-offset:2px; }
   .theme-toggle{ display:flex; align-items:center; gap:8px; }
-  /* Visible on the home page only; content slides hide the control to reduce distraction. T still works when the theme token allows it. */
+  /* Visible on the home page only; content slides hide the control to reduce distraction. A still works when the theme token allows it. */
   #themeToggleWrap{ display:none; }
   html.is-deck-home #themeToggleWrap{ display:var(--deck-theme-toggle-display); }
   /* Speak-timer switch: home only, beside theme (no extra chrome box). */
@@ -699,7 +699,7 @@
   .slide aside.notes{ display:none !important; }
 </style>
 <style id="hptxCustomThemeStyle">
-/* Preview overlay only (shortcut C). Paste :root / theme CSS here to test before baking a theme into the build. */
+/* Preview overlay only (shortcut ,). Paste :root / theme CSS here to test before baking a theme into the build. */
 </style>
 <!-- DECK_ASSETS -->
 <!-- DECK_CDN_STYLES -->
@@ -792,16 +792,16 @@
   <div style="display:flex;align-items:center;gap:24px;">
     <div class="deck-title">Presentation</div>
     <div class="chrome-theme-tools">
-      <label class="theme-toggle" id="themeToggleWrap" title="Toggle theme (T)">
+      <label class="theme-toggle" id="themeToggleWrap" title="Toggle appearance (A)">
         <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
         <span class="switch"><input type="checkbox" id="themeCheckbox" aria-label="Dark mode"><span class="slider"></span></span>
         <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg></span>
       </label>
-      <label class="theme-toggle" id="timerToggleWrap" title="Speak timer (S)">
+      <label class="theme-toggle" id="timerToggleWrap" title="Speak timer (T)">
         <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></span>
         <span class="switch"><input type="checkbox" id="timerCheckbox" aria-label="Speak timer"><span class="slider"></span></span>
       </label>
-      <label class="theme-toggle" id="clickerToggleWrap" title="Clicker mode">
+      <label class="theme-toggle" id="clickerToggleWrap" title="Clicker mode (K)">
         <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="8" r="1.5"/><path d="M9 14h6M9 17h6"/></svg></span>
         <span class="switch"><input type="checkbox" id="clickerCheckbox" aria-label="Clicker mode"><span class="slider"></span></span>
       </label>
@@ -889,7 +889,7 @@
       <div class="tc-panel is-stacked is-active" role="tabpanel" id="tcPanelTheme" aria-labelledby="tcTabTheme">
         <div class="tc-field">
           <label for="tcPasteIn">Apply theme</label>
-          <p class="tc-field-hint">Load a <code>.css</code> file (picker or drag onto the box), or paste from your AI assistant. The theme stays in this browser for presentations. If the theme hides the gear, <kbd>C</kbd> still opens Settings. To ship the theme in the file, use Bake below or put the same <code>:root</code> values into the main stylesheet.</p>
+          <p class="tc-field-hint">Load a <code>.css</code> file (picker or drag onto the box), or paste from your AI assistant. The theme stays in this browser for presentations. If the theme hides the gear, <kbd>,</kbd> still opens Settings. To ship the theme in the file, use Bake below or put the same <code>:root</code> values into the main stylesheet.</p>
           <div class="tc-paste-drop" id="tcPasteDrop">
             <textarea class="tc-textarea" id="tcPasteIn" rows="8" spellcheck="false" placeholder="/* hptx-custom-theme BEGIN */&#10;:root { --brand: #...; }&#10;/* hptx-custom-theme END */&#10;&#10;Or drop a .css file here"></textarea>
           </div>
@@ -934,21 +934,21 @@
             <input type="checkbox" id="tcDarkMode">
             <span>Dark mode</span>
           </label>
-          <p class="tc-field-hint">Light / dark appearance for this deck. Same as the home theme switch and <kbd>T</kbd>. Disabled when the theme locks appearance.</p>
+          <p class="tc-field-hint">Light / dark appearance for this deck. Same as the home theme switch and <kbd>A</kbd>. Disabled when the theme locks appearance.</p>
         </div>
         <div class="tc-field">
           <label class="tc-check-row" id="tcSpeakTimerRow" for="tcSpeakTimer">
             <input type="checkbox" id="tcSpeakTimer">
             <span>Speak timer</span>
           </label>
-          <p class="tc-field-hint">Pace each content slide from its estimated minutes (or count up when none). Same as the home timer switch and <kbd>S</kbd>; <kbd>⇧S</kbd> resets the current slide clock.</p>
+          <p class="tc-field-hint">Pace each content slide from its estimated minutes (or count up when none). Same as the home timer switch and <kbd>T</kbd>; <kbd>⇧T</kbd> resets the current slide clock.</p>
         </div>
         <div class="tc-field">
           <label class="tc-check-row" id="tcClickerModeRow" for="tcClickerMode">
             <input type="checkbox" id="tcClickerMode">
             <span>Clicker mode</span>
           </label>
-          <p class="tc-field-hint">When on, Left/Right, Up/Down, and Page Up/Down step inside the current slide, then change slides at the ends. Saved in this browser only. Other shortcuts stay available.</p>
+          <p class="tc-field-hint">When on, Left/Right, Up/Down, and Page Up/Down step inside the current slide, then change slides at the ends. Same as <kbd>K</kbd> and the home clicker switch. Saved in this browser only. Other shortcuts stay available.</p>
         </div>
         <div class="tc-field">
           <label class="tc-check-row" id="tcRememberSlideStepRow" for="tcRememberSlideStep">
@@ -966,11 +966,19 @@
             <div class="tc-help-group">
               <h3>Navigate</h3>
               <div class="tc-help-rows">
-                <div class="tc-help-row"><span class="key"><kbd>↑</kbd><kbd>↓</kbd></span><span class="kbd-desc">previous / next page (or step then page in clicker mode; home skips steps)</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>←</kbd><kbd>→</kbd></span><span class="kbd-desc">highlight a section on home, or scrub steps on a content slide (clicker: same as ↑/↓; home skips steps)</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>Pg↑</kbd><kbd>Pg↓</kbd></span><span class="kbd-desc">change page (or step then page in clicker mode; home skips steps)</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>↑</kbd><kbd>↓</kbd></span><span class="kbd-desc">previous / next page</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>←</kbd><kbd>→</kbd></span><span class="kbd-desc">scrub steps (home: highlight sections)</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>Pg↑</kbd><kbd>Pg↓</kbd></span><span class="kbd-desc">previous / next page</span></div>
                 <div class="tc-help-row"><span class="key"><kbd>Space</kbd></span><span class="kbd-desc">next page</span></div>
                 <div class="tc-help-row"><span class="key"><kbd>0–9</kbd></span><span class="kbd-desc">type a slide number (<kbd>0</kbd> = home); wait or Enter to jump</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>Enter</kbd></span><span class="kbd-desc">activate the current step (or confirm a digit jump)</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>Esc</kbd></span><span class="kbd-desc">close settings, agenda drawer, or cancel digit jump</span></div>
+                <p class="tc-field-hint">In clicker mode, <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>Pg↑</kbd><kbd>Pg↓</kbd> step first, then change page (home skips tile steps). Space stays page-only.</p>
+              </div>
+            </div>
+            <div class="tc-help-group">
+              <h3>Jump</h3>
+              <div class="tc-help-rows">
                 <div class="tc-help-row"><span class="key"><kbd>M</kbd></span><span class="kbd-desc">open agenda from a content slide</span></div>
                 <div class="tc-help-row"><span class="key"><kbd>⇧M</kbd></span><span class="kbd-desc">agenda of every slide, including hidden ones</span></div>
               </div>
@@ -980,8 +988,9 @@
               <div class="tc-help-rows">
                 <div class="tc-help-row"><span class="key"><kbd>N</kbd></span><span class="kbd-desc">open speaker notes window</span></div>
                 <div class="tc-help-row"><span class="key"><kbd>⇧N</kbd></span><span class="kbd-desc">close speaker notes window</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>S</kbd></span><span class="kbd-desc">speak timer on / off</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>⇧S</kbd></span><span class="kbd-desc">reset speak timer on this slide</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>T</kbd></span><span class="kbd-desc">speak timer on / off</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>⇧T</kbd></span><span class="kbd-desc">reset speak timer on this slide</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>K</kbd></span><span class="kbd-desc">clicker mode on / off</span></div>
                 <div class="tc-help-row"><span class="key"><kbd>F</kbd></span><span class="kbd-desc">toggle full screen</span></div>
               </div>
             </div>
@@ -989,10 +998,8 @@
               <h3>Chrome</h3>
               <div class="tc-help-rows">
                 <div class="tc-help-row"><span class="key"><kbd>?</kbd></span><span class="kbd-desc">open this help list</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>C</kbd></span><span class="kbd-desc">open settings</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>T</kbd></span><span class="kbd-desc">toggle dark / light theme</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>Enter</kbd></span><span class="kbd-desc">activate the current step (or confirm a digit jump)</span></div>
-                <div class="tc-help-row"><span class="key"><kbd>Esc</kbd></span><span class="kbd-desc">close settings, agenda drawer, or cancel digit jump</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>,</kbd></span><span class="kbd-desc">open settings</span></div>
+                <div class="tc-help-row"><span class="key"><kbd>A</kbd></span><span class="kbd-desc">toggle light / dark appearance</span></div>
               </div>
             </div>
           </div>
@@ -1118,7 +1125,7 @@
     });
   }
 
-  /* ============ HIDDEN AI THEME CUSTOMIZER (shortcut C — not documented in UI) ============ */
+  /* ============ HIDDEN AI THEME CUSTOMIZER (shortcut , — Settings) ============ */
   var CUSTOM_THEME_STYLE_ID = 'hptxCustomThemeStyle';
   var LS_CUSTOM_THEME_CSS = lsKey('custom-theme-css');
   var embeddedThemeCssSnapshot = (function(){
@@ -1230,7 +1237,7 @@
     var v = deckCssVar('--deck-settings-shortcut-enabled').trim().toLowerCase();
     var tokenOff = (v === '0' || v === 'false' || v === 'off' || v === 'no');
     if(!tokenOff) return true;
-    /* Themes may hide the gear and set this token to 0 together. C stays available
+    /* Themes may hide the gear and set this token to 0 together. Comma stays available
        whenever the gear itself cannot be clicked. */
     var gear = document.getElementById('deckSettingsBtn');
     if(!gear) return true;
@@ -1557,8 +1564,8 @@
       '- --neutral-hover / --neutral-mid / --neutral-divider: neutral borders, bars, and dividers.',
       '- --bg / --bg-deep: page background gradient; --surface: drawer and node fill; --panel / --panel-2: cards; --line: borders.',
       '- --text: body text; --text-dim: secondary text; --text-strong: headings and highest-contrast text.',
-      '- Single theme: recommend <html data-theme="light">; omit html[data-theme="dark"]; hide the settings gear and agenda hints. Keyboard C still opens Settings when the gear is hidden.',
-      '- Dual theme: keep settings gear and C hint enabled unless I ask otherwise; include html[data-theme="dark"] in the fenced block.',
+      '- Single theme: recommend <html data-theme="light">; omit html[data-theme="dark"]; hide the settings gear and agenda hints. Keyboard , still opens Settings when the gear is hidden.',
+      '- Dual theme: keep settings gear and , hint enabled unless I ask otherwise; include html[data-theme="dark"] in the fenced block.',
       '',
       'Current :root baseline (from this deck\'s DECK THEME — remap these values to my brand; still include every required token in your output):',
       ':root {',
@@ -2449,7 +2456,7 @@
     onSpeakTimerNavigate();
   }
 
-  /* ============ SPEAK TIMER (S toggles, ⇧S resets; persisted under slug-scoped timer key) ============ */
+  /* ============ SPEAK TIMER (T toggles, ⇧T resets; persisted under slug-scoped timer key) ============ */
   var timerCheckbox = document.getElementById('timerCheckbox');
   var timerModeOn = readPrefBool('timer', DECK_SETTINGS.timer);
   var timerClock = null;
@@ -2832,16 +2839,16 @@
           iconBtn('nextSlide', 'M4.5 5v14L15 12z M16.5 5H19v14h-2.5z', 'Next slide') +
         '</div>' +
         '<span class="nw-spacer"></span>' +
-        '<label class="theme-toggle" title="Toggle theme (T)">' +
+        '<label class="theme-toggle" title="Toggle appearance (A)">' +
           '<span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>' +
           '<span class="switch"><input type="checkbox" id="nwThemeCheckbox" tabindex="-1" aria-label="Dark mode"><span class="slider"></span></span>' +
           '<span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg></span>' +
         '</label>' +
-        '<label class="theme-toggle nw-timer-toggle" title="Speak timer (S)">' +
+        '<label class="theme-toggle nw-timer-toggle" title="Speak timer (T)">' +
           '<span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></span>' +
           '<span class="switch"><input type="checkbox" id="nwTimerCheckbox" tabindex="-1" aria-label="Speak timer"><span class="slider"></span></span>' +
         '</label>' +
-        '<label class="theme-toggle nw-clicker-toggle" title="Clicker mode">' +
+        '<label class="theme-toggle nw-clicker-toggle" title="Clicker mode (K)">' +
           '<span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="8" r="1.5"/><path d="M9 14h6M9 17h6"/></svg></span>' +
           '<span class="switch"><input type="checkbox" id="nwClickerCheckbox" tabindex="-1" aria-label="Clicker mode"><span class="slider"></span></span>' +
         '</label>' +
@@ -3384,7 +3391,7 @@
         return;
       }
     }
-    if((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey){
+    if(e.key === ',' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey){
       if(isSettingsShortcutEnabled() && !isKeyboardTypingTarget(document.activeElement)){
         e.preventDefault();
         openThemeCustomizer();
@@ -3403,14 +3410,14 @@
       togglePresentationFullscreen().catch(function(){});
       return;
     }
-    if((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !e.altKey){
+    if((e.key === 'a' || e.key === 'A') && !e.metaKey && !e.ctrlKey && !e.altKey){
       if(!isThemeSwitchDisabled() && !isKeyboardTypingTarget(document.activeElement)){
         e.preventDefault();
         togglePresentationTheme();
       }
       return;
     }
-    if((e.key === 's' || e.key === 'S') && !e.metaKey && !e.ctrlKey && !e.altKey){
+    if((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !e.altKey){
       if(!isKeyboardTypingTarget(document.activeElement)){
         if(e.shiftKey){
           e.preventDefault();
@@ -3419,6 +3426,13 @@
           e.preventDefault();
           toggleSpeakTimerMode();
         }
+      }
+      return;
+    }
+    if((e.key === 'k' || e.key === 'K') && !e.metaKey && !e.ctrlKey && !e.altKey){
+      if(!isClickerSwitchDisabled() && !isKeyboardTypingTarget(document.activeElement)){
+        e.preventDefault();
+        toggleClickerMode();
       }
       return;
     }

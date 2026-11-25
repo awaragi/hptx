@@ -140,7 +140,7 @@ Bootstrap 5.3 palette). Names describe
   in slide CSS/JS (except `transparent` / `currentColor` when needed).
 - **Do not** invent new `--*` color tokens without asking first.
 - Bake themes via `deck.json` `theme` (appended after defaults in `#deck-theme`);
-  Settings (`C`) overrides both. Layers: defaults → bake → override.
+  Settings (`,`) overrides both. Layers: defaults → bake → override.
 
 ## Slide authoring (platform)
 
@@ -167,9 +167,10 @@ writing a slide; start from a template (`npx hptx new`), not from scratch.
 - Speaker notes: `<aside class="notes">` in the slide body (basic HTML, inline
   styles with theme tokens). Hidden on the canvas; `N` opens the shell-styled
   notes window, `⇧N` closes it. Optional `estimatedMinutes` on `registerSlide`
-  shows a static `N min` label. Speak timer (`S` / Timer switch, slug-scoped `timer` pref)
+  shows a static `N min` label. Speak timer (`T` / Timer switch, slug-scoped `timer` pref)
   adds a live countdown or `+` count-up in notes with subtle canvas flashes;
-  `⇧S` resets the current slide. One set of notes per slide (no step notes yet).
+  `⇧T` resets the current slide. Clicker mode: `K`. Settings: `,`. Appearance: `A`.
+  One set of notes per slide (no step notes yet).
 - Local images: paths relative to the slide (or cover) HTML file; assemble bakes
   them into the single-file output via a shared registry (see `SLIDE-CONTRACT.md`).
 - Size type for the **1920×1080** (Full HD, 16:9) canvas. Prefer rail + detail explorers for

@@ -133,10 +133,10 @@ Steps don't wrap in clicker mode. Reaching the end of a slide's steps moves to
 the next slide instead. If a step's detail modal is open, it follows the
 steps and closes when you move on to another slide.
 
-Turn on clicker mode in Settings (`C`) under **Playback**, or set a deck default
-with `"settings": { "clicker": true }` / `--settings.clicker true`. The browser
-override is saved under the presentation slug; **Reset** restores baked defaults.
-All other shortcuts keep working.
+Turn on clicker mode with `K`, in Settings (`,`) under **Playback**, or set a
+deck default with `"settings": { "clicker": true }` / `--settings.clicker true`.
+The browser override is saved under the presentation slug; **Reset** restores
+baked defaults. All other shortcuts keep working.
 
 ### Remembering steps
 
@@ -151,14 +151,14 @@ This setting works in both modes.
 | --- | --- |
 | `M` | Open the agenda drawer from any content slide (`↑` / `↓` to move, `Enter` to go, `Esc` to close) |
 | `⇧M` | Agenda drawer listing every slide, including hidden ones |
-| `H` | Return to the home page |
 | `F` | Toggle full screen |
-| `T` | Toggle dark / light theme |
-| `C` | Open settings (theme, slides, playback, reset) |
+| `A` | Toggle light / dark appearance |
+| `,` | Open settings (theme, slides, playback, help, reset) |
 | `N` | Open the speaker notes window, bring it forward, or reconnect it after a reload |
 | `⇧N` | Close the speaker notes window |
-| `S` | Toggle speak timer (persisted per title slug; subtle canvas flash when enabling) |
-| `⇧S` | Restart the current slide’s speak timer without turning mode off |
+| `T` | Toggle speak timer (persisted per title slug; subtle canvas flash when enabling) |
+| `⇧T` | Restart the current slide’s speak timer without turning mode off |
+| `K` | Toggle clicker mode |
 
 You can also swipe left or right on touch screens, or scroll the mouse wheel,
 to change slides.
@@ -171,10 +171,10 @@ that window to your own screen. It shows the current slide's notes. On the home
 page, notes show a generated table of contents (agenda groupings and slide
 titles; each slide’s `estimatedMinutes` when set). Optional `estimatedMinutes`
 on `registerSlide` (whole minutes) also appears as a static `N min` label on
-content slides. Turn on speak timer with `S` or the Timer switch (home chrome
+content slides. Turn on speak timer with `T` or the Timer switch (home chrome
 and notes toolbar; stored per title slug) for a live countdown — or `+`
 elapsed when a slide has no estimate — plus subtle canvas border flashes at
-enable / 60s / 30s and a locked border in overtime. `⇧S` restarts the current
+enable / 60s / 30s and a locked border in overtime. `⇧T` restarts the current
 slide’s clock. Its toolbar has media-style controls (`|<` previous slide,
 `<<` previous step, `>>` next step, `>|` next slide) around the progress
 (`Slide n / N` and the step), the Light / Dark and Timer switches, and a full
@@ -268,7 +268,7 @@ override**. A partial theme file is fine; unspecified tokens keep earlier layers
 theme markers.
 
 **Override theme.** A built presentation can load a different theme at
-presentation time, with no rebuild. Open Settings (`C`), go to **Theme**,
+presentation time, with no rebuild. Open Settings (`,`), go to **Theme**,
 then load a `.css` file, drag one onto the box, or paste the CSS, and click
 **Apply theme**. The override sits above defaults and any bake, is saved in the
 browser, and applies every time the presentation opens there. **Clear theme**
