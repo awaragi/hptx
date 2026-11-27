@@ -66,5 +66,8 @@
   },
   "dependencies": {
     "playwright-core": "^1.65.0"
+  },
+  "overrides": {
+    "image-size": "^2.2.0"
   }
 }
