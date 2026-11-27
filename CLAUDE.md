@@ -33,6 +33,7 @@ npx hptx new --list          # slide templates (browse: npx hptx dev --cwd templ
 npx hptx export [--cwd <dir>] [--deck <file>] [--format png|pdf|print|pptx] [--settings.appearance light|dark] [--settings.clicker true|false] [--progress] ...
 npm test
 npm run bundle               # write lib/hptx.js + lib/THIRD_PARTY_LICENSES (release)
+npm run bundle:clear         # remove lib/
 ```
 
 In-repo `npx hptx` runs `src/` via Node type stripping; published installs use `lib/hptx.js` with `shell/` + `templates/`. Build writes readable inline CSS/JS. Assemble syntax-checks each slide's and the cover's scripts and fails with `Slide <file>:<line>: …` / `Cover …` on errors. Export needs system Chrome and the `playwright-core` package (only runtime dependency).

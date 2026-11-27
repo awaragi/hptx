@@ -380,6 +380,7 @@ In this repo, `npx hptx` runs TypeScript from `src/` directly (Node 24 type stri
 
 ```bash
 npm run bundle
+npm run bundle:clear   # remove lib/
 ```
 
 That runs `scripts/esbuild.ts` (→ `lib/hptx.js` + `lib/meta.json`) then
