@@ -2,7 +2,6 @@ import { Command } from 'commander';
 import { HelpDisplayedError } from './args.ts';
 import { runBuild } from './build.ts';
 import { runDev } from './dev.ts';
-import { runExport } from './export.ts';
 import { runNewCommand } from './new.ts';
 
 export type RootCommand = 'build' | 'dev' | 'new' | 'export';
@@ -81,6 +80,7 @@ export async function runMain(argv: string[]): Promise<void> {
     return;
   }
   if (root.command === 'export') {
+    const { runExport } = await import('./export.ts');
     await runExport(root.args);
     return;
   }
@@ -88,8 +88,7 @@ export async function runMain(argv: string[]): Promise<void> {
 }
 
 const entry = process.argv[1] ?? '';
-const isDirect =
-  /(?:^|[/\\])(?:cli[/\\]main\.ts|bin[/\\]hptx\.js|hptx)$/.test(entry);
+const isDirect = /(?:^|[/\\])cli[/\\]main\.ts$/.test(entry);
 
 if (isDirect) {
   runMain(process.argv.slice(2)).catch((err) => {

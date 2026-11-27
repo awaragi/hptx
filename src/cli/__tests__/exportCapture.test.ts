@@ -1,6 +1,10 @@
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { CHROME_MISSING_MESSAGE, launchSystemChrome } from '../exportChrome.ts';
+import {
+  CHROME_MISSING_MESSAGE,
+  PLAYWRIGHT_MISSING_MESSAGE,
+  launchSystemChrome,
+} from '../exportChrome.ts';
 import {
   EXPORT_CAPTURE_CSS,
   formatExportProgressLine,
@@ -80,6 +84,15 @@ describe('frameStepIds / plannedPngPaths', () => {
 describe('launchSystemChrome', () => {
   it('surfaces a clear Chrome-missing message when launch fails', async () => {
     await expect(launchSystemChrome()).rejects.toThrow(CHROME_MISSING_MESSAGE);
+  });
+
+  it('surfaces a clear playwright-core-missing message when the package cannot be loaded', async () => {
+    const err = Object.assign(new Error("Cannot find package 'playwright-core'"), {
+      code: 'ERR_MODULE_NOT_FOUND',
+    });
+    await expect(launchSystemChrome(async () => Promise.reject(err))).rejects.toThrow(
+      PLAYWRIGHT_MISSING_MESSAGE,
+    );
   });
 });
 

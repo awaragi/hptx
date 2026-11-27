@@ -123,19 +123,18 @@ describe('parseDeckArgs', () => {
     expect(() => parseDeckArgs(['--help'])).toThrow(HelpDisplayedError);
   });
 
-  it('rejects build-only --debug on parseDeckArgs', () => {
+  it('rejects unknown --debug on parseDeckArgs', () => {
     expect(() => parseDeckArgs(['--cwd', 'd', '--debug'])).toThrow(/unknown option/i);
   });
 });
 
 describe('parseBuildArgs', () => {
-  it('defaults debug to false and accepts --debug', () => {
-    expect(parseBuildArgs(['--cwd', 'd']).debug).toBe(false);
-    expect(parseBuildArgs(['--cwd', 'd', '--debug']).debug).toBe(true);
+  it('rejects --debug as an unknown option', () => {
+    expect(() => parseBuildArgs(['--cwd', 'd', '--debug'])).toThrow(/unknown option/i);
   });
 
-  it('lists --debug in build help', () => {
-    expect(buildHelpText()).toMatch(/--debug/);
+  it('does not list --debug in build help', () => {
+    expect(buildHelpText()).not.toMatch(/--debug/);
   });
 });
 

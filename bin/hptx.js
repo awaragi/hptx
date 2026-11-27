@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
+import { access } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(import.meta.url);
-const tsxCli = require.resolve('tsx/cli');
-const main = path.join(root, 'src', 'cli', 'main.ts');
+const sourceEntry = path.join(root, 'src', 'cli', 'entry.ts');
+const bundleEntry = path.join(root, 'lib', 'hptx.js');
 
-const result = spawnSync(process.execPath, [tsxCli, main, ...process.argv.slice(2)], {
-  stdio: 'inherit',
-  env: process.env,
-  cwd: process.cwd(),
-});
+let entry = bundleEntry;
+try {
+  await access(sourceEntry);
+  entry = sourceEntry;
+} catch {
+  // Published packages omit src/; use the release bundle.
+}
 
-process.exit(result.status === null ? 1 : result.status);
+await import(pathToFileURL(entry).href);

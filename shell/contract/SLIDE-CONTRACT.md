@@ -74,7 +74,9 @@ One standalone HTML document per slide. The filename stem is the slide key
   loaded; do DOM work in `boot` and the other hooks.
 - **Error locations**: each slide's scripts keep their original line numbers
   and carry `//# sourceURL=<deck-relative path>`, so stack traces point at the
-  slide file.
+  slide file. Assemble also syntax-checks the combined scripts (without
+  running them) and fails with `Slide <file>:<line>: …` or `Cover <file>:<line>: …`.
+  JSON data blocks are not checked.
 
 ## Local images
 

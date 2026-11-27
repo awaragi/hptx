@@ -1,7 +1,6 @@
 import { Command, CommanderError } from 'commander';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   contractCssPath,
   DECK_SCHEMA_VERSION,
@@ -12,8 +11,7 @@ import {
 } from '../assemble/index.ts';
 import type { CdnEntry } from '../assemble/index.ts';
 import { addDeckOptions, HelpDisplayedError } from '../cli/args.ts';
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+import { platformRoot } from '../platformRoot.ts';
 
 export const USAGE = `Usage:
   npx hptx new deck --cwd <dir> [--title <text>] [--output <path>] ...
@@ -34,7 +32,7 @@ export interface GeneratorPaths {
 }
 
 export function defaultPaths(): GeneratorPaths {
-  return { templatesDir: path.join(REPO_ROOT, 'templates'), contractCss: contractCssPath() };
+  return { templatesDir: path.join(platformRoot(), 'templates'), contractCss: contractCssPath() };
 }
 
 export function readCatalog(paths: GeneratorPaths = defaultPaths()): Record<string, CatalogEntry> {

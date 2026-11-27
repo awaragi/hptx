@@ -5,7 +5,7 @@ context: |
   presentations. Decks are folders with deck.json and standalone slide
   HTML files, built into a single HTML file.
 
-  Stack: TypeScript, Vite, Vitest (and related tooling). The shell
+  Stack: TypeScript, Vitest (and related tooling). The shell
   runtime is a vanilla HTML/JS template (shell/template.html).
   Deck themes are CSS files set as deck.json `theme` (baked at build)
   or loaded in Settings (browser preview). Design canvas for

@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import { bakeTheme } from './bakeTheme.ts';
 import { emitAssetsHtml, type AssetRegistry } from './bakeLocalImages.ts';
 import { emitCdnTags } from './emitCdn.ts';
@@ -131,6 +132,38 @@ export function wrapSlideScripts(slide: ParsedSlide): string {
   }
   const source = slide.sourceName.replace(/[\s'"]/g, '_');
   return `${out}\n${SLIDE_SCOPE_CLOSE}\n//# sourceURL=${source}\n`;
+}
+
+function syntaxErrorLine(err: SyntaxError, filename: string): number {
+  const stack = err.stack ?? '';
+  const escaped = filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = stack.match(new RegExp(`${escaped}:(\\d+)`));
+  if (m) return Number(m[1]);
+  const first = stack.split('\n')[0] ?? '';
+  const m2 = first.match(/:(\d+)(?::\d+)?\s*$/);
+  return m2 ? Number(m2[1]) : 1;
+}
+
+/**
+ * Compile (do not run) the slide/cover wrapped scripts. Throws
+ * `Slide <file>:<line>: <message>` or `Cover <file>:<line>: <message>` on syntax errors.
+ */
+export function checkSlideScriptsSyntax(
+  slide: ParsedSlide,
+  kind: 'slide' | 'cover' = 'slide',
+): void {
+  if (!slide.scripts.length) return;
+  const code = wrapSlideScripts(slide);
+  const filename = slide.sourceName;
+  try {
+    // Compile only — never run slide/cover scripts during assemble.
+    new vm.Script(code, { filename });
+  } catch (err) {
+    if (!(err instanceof SyntaxError)) throw err;
+    const label = kind === 'cover' ? 'Cover' : 'Slide';
+    const line = syntaxErrorLine(err, filename);
+    throw new Error(`${label} ${filename}:${line}: ${err.message}`);
+  }
 }
 
 function renderSlide(slide: ParsedSlide): string {

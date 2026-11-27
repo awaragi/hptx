@@ -38,6 +38,7 @@ The design canvas is **1920×1080** (Full HD, 16:9). The shell scales it to fit 
 ## Requirements
 
 - Node.js 24 or newer
+- For `export`: system Google Chrome, plus the `playwright-core` package (the only runtime dependency; `build` / `dev` / `new` do not need it)
 
 ## Getting started
 
@@ -50,8 +51,8 @@ npm link
 any folder without publishing to the npm registry. (`npm unlink -g hptx` to
 remove the link.)
 
-Inside this repo you can also use `npx hptx …` after `npm install`. From
-other directories, use the linked `hptx` command.
+After linking, use `hptx …` from this repo or any other directory. In-repo
+`npm run build|dev|new|export` also works without the global link.
 
 Try the framework with either sample deck. Dev prints a Local URL (usually
 http://localhost:5173/).
@@ -188,7 +189,7 @@ Prefer the local `hptx` binary (`npx hptx …` after `npm install`). Equivalent 
 | Command | Purpose |
 | --- | --- |
 | `npx hptx dev [--cwd <dir>] [--deck <file>] [options]` | Live preview; reload on slide / deck JSON / theme edits. Long-only flags: `--slide` (repeatable), `--output` (ignored for write), `--theme` (CSS theme file/URL), `--settings.clicker\|rememberStep\|timer true\|false`, `--settings.appearance light\|dark`, `--cover`, `--title`, `--brand`, `--caption`, `--script`, `--style` |
-| `npx hptx build [--cwd <dir>] [--deck <file>] [options]` | Write the single-file output (same flags; `--output` required unless set in the deck file). Minifies inline CSS/JS by default; `--debug` writes readable HTML |
+| `npx hptx build [--cwd <dir>] [--deck <file>] [options]` | Write the single-file output (same flags; `--output` required unless set in the deck file). Inline CSS/JS stay readable; assemble syntax-checks slide and cover scripts |
 | `npx hptx export [--cwd <dir>] [--deck <file>] [options]` | Export design-canvas PNGs / PDFs / PPTX via **system Google Chrome** (`playwright-core`; no bundled browser). Requires `output` (same as build). `--format png\|pdf\|print\|pptx` (one per run; default `png`). Same `--settings.*` flags as build/dev (appearance default `light`). `--progress` logs `(slide/total - step/steps) filename` (no step counters when the slide has no steps). Print-layout PDF also works via Cmd/Ctrl+P on the previewed or built HTML. |
 | `npx hptx new deck --cwd <dir> [field flags…]` | Scaffold a new deck (`deck.json` with `version: 1`, `cover.html`, `overview.html`) |
 | `npx hptx new slide --cwd <dir> --key <stem> --from <template> […]` | Add a slide from a template |
@@ -363,13 +364,28 @@ To jump to a slide from script, call `window.Deck.goToKey('<slideKey>')`.
 ## Project layout
 
 ```text
+bin/         CLI entry (`hptx` → source in-repo, or `lib/hptx.js` when published)
+lib/         Release bundle (`hptx.js`, sourcemap, THIRD_PARTY_LICENSES); git-ignored
 shell/       Platform shell template and slide contract
-src/         Build, dev server, and generator (TypeScript)
+src/         Build, preview server, and generator (TypeScript)
 templates/   Built-in slide templates (also a browsable deck)
 decks/about  Short “about hptx” sample deck
 fixtures/    Test fixtures
 openspec/    Specs and change proposals
 ```
+
+### Release bundle
+
+In this repo, `npx hptx` runs TypeScript from `src/` directly (Node 24 type stripping). To produce the publishable bundle:
+
+```bash
+npm run bundle
+```
+
+That runs `scripts/esbuild.ts` (→ `lib/hptx.js` + `lib/meta.json`) then
+`scripts/bundle-licenses.ts` (→ `lib/THIRD_PARTY_LICENSES`). Published packages
+ship `bin/`, `lib/`, `shell/`, `templates/`, and license files — not `src/`.
+Export still needs system Chrome and an installed `playwright-core`.
 
 ## License
 

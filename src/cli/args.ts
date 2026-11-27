@@ -44,11 +44,8 @@ export interface DeckArgs {
   settings?: DeckSettingsPartial;
 }
 
-/** Build args: shared deck flags plus build-only `--debug`. */
-export interface BuildArgs extends DeckArgs {
-  /** When true, skip CSS/JS minify on the written output. */
-  debug: boolean;
-}
+/** Build args: same shared deck flags as `dev` / `export`. */
+export type BuildArgs = DeckArgs;
 
 function collect(value: string, prev: string[]): string[] {
   prev.push(value);
@@ -94,10 +91,7 @@ function deckCommand(): Command {
 }
 
 function buildCommand(): Command {
-  return addDeckOptions(deckCommandBase()).option(
-    '--debug',
-    'skip CSS/JS minify (write readable HTML)',
-  );
+  return addDeckOptions(deckCommandBase());
 }
 
 function mapParseError(err: CommanderError): Error {
@@ -134,7 +128,6 @@ type DeckOpts = {
   'settings.rememberStep'?: string;
   'settings.timer'?: string;
   'settings.appearance'?: string;
-  debug?: boolean;
 };
 
 function deckArgsFromOpts(opts: DeckOpts): DeckArgs {
@@ -207,10 +200,7 @@ export function parseDeckArgs(argv: string[]): DeckArgs {
   return deckArgsFromOpts(program.opts<DeckOpts>());
 }
 
-/**
- * Parse build flags: shared deck options plus build-only `--debug`.
- * `dev` must keep using {@link parseDeckArgs} so `--debug` stays unknown there.
- */
+/** Parse build flags (same shared deck options as `dev`). */
 export function parseBuildArgs(argv: string[]): BuildArgs {
   const program = buildCommand();
   try {
@@ -219,11 +209,10 @@ export function parseBuildArgs(argv: string[]): BuildArgs {
     if (err instanceof CommanderError) throw mapParseError(err);
     throw err;
   }
-  const opts = program.opts<DeckOpts>();
-  return { ...deckArgsFromOpts(opts), debug: opts.debug === true };
+  return deckArgsFromOpts(program.opts<DeckOpts>());
 }
 
-/** Commander help text for `hptx build` (includes `--debug`). */
+/** Commander help text for `hptx build`. */
 export function buildHelpText(): string {
   return buildCommand().helpInformation();
 }

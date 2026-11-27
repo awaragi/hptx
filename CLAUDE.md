@@ -1,6 +1,6 @@
 # Presentation platform — agent notes
 
-**Direction:** reusable HTML presentation platform (TypeScript + Vite + Vitest
+**Direction:** reusable HTML presentation platform (TypeScript + Vitest
 tooling; vanilla HTML/JS shell runtime). Decks are folders with `deck.json` + standalone slide HTML files.
 Platform shell template: `shell/template.html`. Public navigation API:
 `window.Deck.goToKey('<slideKey>')`.
@@ -26,15 +26,16 @@ Prefer `npx hptx …` after `npm install` (no `--` before flags). `npm run … -
 ```bash
 npm install
 npx hptx dev [--cwd <dir>] [--deck <file>] [--slide key]... [--output path] [--theme src] [--settings.clicker true|false] [--settings.appearance light|dark] ...
-npx hptx build [--cwd <dir>] [--deck <file>] [--slide key]... [--output path] [--theme src] [--settings.clicker true|false] [--settings.appearance light|dark] [--debug] ...
+npx hptx build [--cwd <dir>] [--deck <file>] [--slide key]... [--output path] [--theme src] [--settings.clicker true|false] [--settings.appearance light|dark] ...
 npx hptx new deck --cwd <dir> [--title <text>] [--output <path>] ...
 npx hptx new slide --cwd <dir> --key <stem> --from <template> [--title <text>] [--after <key>]
 npx hptx new --list          # slide templates (browse: npx hptx dev --cwd templates)
 npx hptx export [--cwd <dir>] [--deck <file>] [--format png|pdf|print|pptx] [--settings.appearance light|dark] [--settings.clicker true|false] [--progress] ...
 npm test
+npm run bundle               # write lib/hptx.js + lib/THIRD_PARTY_LICENSES (release)
 ```
 
-Build minifies inline CSS/JS by default; pass `--debug` to write readable HTML. Export assembles in memory without minify.
+In-repo `npx hptx` runs `src/` via Node type stripping; published installs use `lib/hptx.js` with `shell/` + `templates/`. Build writes readable inline CSS/JS. Assemble syntax-checks each slide's and the cover's scripts and fails with `Slide <file>:<line>: …` / `Cover …` on errors. Export needs system Chrome and the `playwright-core` package (only runtime dependency).
 
 Examples: `npx hptx dev --cwd templates`, `npx hptx build --cwd templates --slide cardGrid --slide stepper`,
 `npx hptx export --cwd decks/about --format png --progress`, `npx hptx export --cwd templates --format pptx --theme dark`,
@@ -82,7 +83,7 @@ the tiles and centers the title block. `npx hptx new deck --cwd <dir>` writes
 | User says (examples) | Agent does |
 | --- | --- |
 | “start serving”, “serve the deck” | `npx hptx dev --cwd <dir>` for the deck they name (ask if unclear; `templates` is the built-in deck). Confirm URL. |
-| “stop serving”, “stop the server” | Kill the Vite / node process for that deck. |
+| “stop serving”, “stop the server” | Kill the node process for that deck. |
 
 ### Dev
 
@@ -90,7 +91,7 @@ the tiles and centers the title block. `npx hptx new deck --cwd <dir>` writes
 npx hptx dev --cwd templates
 ```
 
-- URL: printed by Vite (e.g. **http://localhost:5173/**)
+- URL: printed as `Local: http://localhost:5173/` (or the next free port)
 - Reloads on slide / deck JSON / local theme edits
 - Does **not** write `output`
 
@@ -119,7 +120,7 @@ download / `npx playwright install` path.
 ### Agent workflow
 
 1. **Resize** to **1920×1080**.
-2. **Navigate** to the Vite Local URL.
+2. **Navigate** to the printed Local URL.
 3. **Go to a slide**: `Deck.goToKey('<key>')`.
 4. For explorer slides, interact, then screenshot.
 5. **Screenshot** under OS temp (`$TMPDIR` / `%TEMP%`) — never into this

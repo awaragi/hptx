@@ -1,11 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { assembleHtml } from './assembleHtml.ts';
+import { platformRoot } from '../platformRoot.ts';
+import { assembleHtml, checkSlideScriptsSyntax } from './assembleHtml.ts';
 import { bakeLocalImages } from './bakeLocalImages.ts';
 import { checkSlides } from './checkSlides.ts';
 import { resolveDeckInvocation, type DeckOverrides } from './loadDeckConfig.ts';
-import { minifyAssembledHtml } from './minifyHtml.ts';
 import { parseSlideDocument } from './parseSlide.ts';
 import { filterSlides, resolveCover, resolveSlideList } from './resolveSlides.ts';
 import type { ResolvedDeck, ResolvedSlide, ThemeSource } from './types.ts';
@@ -20,23 +19,20 @@ export * from './bakeTheme.ts';
 export * from './bakeLocalImages.ts';
 export * from './emitCdn.ts';
 export * from './assembleHtml.ts';
-export * from './minifyHtml.ts';
 export * from './checkSlides.ts';
 
 export const THEME_FETCH_TIMEOUT_MS = 10_000;
 /** Env var overriding the default shell template path. */
 export const TEMPLATE_ENV_VAR = 'HPTX_SHELL_TEMPLATE';
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-
 export function defaultTemplatePath(): string {
   const fromEnv = process.env[TEMPLATE_ENV_VAR];
-  return fromEnv ? path.resolve(fromEnv) : path.join(REPO_ROOT, 'shell', 'template.html');
+  return fromEnv ? path.resolve(fromEnv) : path.join(platformRoot(), 'shell', 'template.html');
 }
 
 /** The slide contract stylesheet (`shell/contract/slide-contract.css`). */
 export function contractCssPath(): string {
-  return path.join(REPO_ROOT, 'shell', 'contract', 'slide-contract.css');
+  return path.join(platformRoot(), 'shell', 'contract', 'slide-contract.css');
 }
 
 export function readContractCss(): string {
@@ -47,6 +43,14 @@ export function readContractCss(): string {
   }
 }
 
+/** In-process cache for remote (`https://`) theme CSS; cleared when deck.json changes. */
+const remoteThemeCache = new Map<string, string>();
+
+/** Drop cached remote theme CSS (call when the deck file changes in preview). */
+export function clearRemoteThemeCache(): void {
+  remoteThemeCache.clear();
+}
+
 async function readThemeCss(theme: NonNullable<ResolvedDeck['theme']>): Promise<string> {
   if (theme.kind === 'path') {
     try {
@@ -55,10 +59,14 @@ async function readThemeCss(theme: NonNullable<ResolvedDeck['theme']>): Promise<
       throw new Error(`Cannot read theme ${theme.value}: ${(err as Error).message}`);
     }
   }
+  const cached = remoteThemeCache.get(theme.value);
+  if (cached !== undefined) return cached;
   try {
     const res = await fetch(theme.value, { signal: AbortSignal.timeout(THEME_FETCH_TIMEOUT_MS) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
+    const text = await res.text();
+    remoteThemeCache.set(theme.value, text);
+    return text;
   } catch (err) {
     throw new Error(`Cannot fetch theme ${theme.value}: ${(err as Error).message}`);
   }
@@ -90,11 +98,6 @@ export interface AssembleDeckOptions {
   /** When true, require effective output (build). Default false. */
   requireOutput?: boolean;
   /**
-   * When true, minify inline CSS/JS in the assembled HTML. Default false
-   * (preview/export). Build enables this unless `--debug`.
-   */
-  minify?: boolean;
-  /**
    * Legacy: absolute deck root that must contain deck.json.
    * Prefer `cwd` / `deck`. When set alone, treated as `--cwd`.
    */
@@ -108,8 +111,6 @@ export interface AssemblePlan {
   slides: ResolvedSlide[];
   templatePath: string;
   requireOutput: boolean;
-  /** When true, minify inline CSS/JS before returning HTML. */
-  minify: boolean;
 }
 
 export interface AssembleDeckResult {
@@ -174,13 +175,12 @@ export function planAssemble(opts: AssembleDeckOptions): AssemblePlan {
     slides,
     templatePath,
     requireOutput: opts.requireOutput === true,
-    minify: opts.minify === true,
   };
 }
 
 /** Assemble from an already-computed plan (no second resolve). */
 export async function assembleFromPlan(plan: AssemblePlan): Promise<AssembleDeckResult> {
-  const { deck, slides: selected, templatePath, requireOutput, minify } = plan;
+  const { deck, slides: selected, templatePath, requireOutput } = plan;
 
   const sourceName = (abs: string) => path.relative(deck.root, abs).split(path.sep).join('/');
   const parsed = selected.map((s) => ({
@@ -191,6 +191,8 @@ export async function assembleFromPlan(plan: AssemblePlan): Promise<AssembleDeck
   const cover = coverPath
     ? { ...parseSlideDocument(fs.readFileSync(coverPath, 'utf8'), coverPath, { kind: 'cover' }), sourceName: sourceName(coverPath) }
     : undefined;
+  for (const s of parsed) checkSlideScriptsSyntax(s, 'slide');
+  if (cover) checkSlideScriptsSyntax(cover, 'cover');
   const bakeItems = [
     ...selected.map((s, i) => ({
       parsed: parsed[i]!,
@@ -225,7 +227,7 @@ export async function assembleFromPlan(plan: AssemblePlan): Promise<AssembleDeck
     assets,
     ...(themeCss !== undefined ? { themeCss } : {}),
   });
-  const html = minify ? await minifyAssembledHtml(assembled.html) : assembled.html;
+  const html = assembled.html;
   const { warnings } = assembled;
 
   const outputPath = deck.outputPath ?? deck.config.output;

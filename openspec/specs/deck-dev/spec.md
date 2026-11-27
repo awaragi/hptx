@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines Vite-backed development preview for an explicitly chosen deck folder so authors can load one slide or a subset quickly before producing the single-file build.
+Defines development preview for an explicitly chosen deck folder so authors can load one slide or a subset quickly before producing the single-file build.
 
 ## Requirements
 

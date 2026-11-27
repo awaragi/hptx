@@ -12,7 +12,6 @@ function assembleOptsFromArgs(args: BuildArgs, requireOutput: boolean): Assemble
     ...(args.deck !== undefined ? { deck: args.deck } : {}),
     baseDir: '/',
     requireOutput,
-    minify: !args.debug,
     ...(args.slides ? { slides: args.slides } : {}),
     ...(args.outputPath ? { outputPath: args.outputPath } : {}),
     ...(args.theme ? { theme: args.theme } : {}),
