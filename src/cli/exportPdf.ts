@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 
 const DECK_W = 1920;
@@ -14,6 +15,7 @@ export async function stitchPngsToPdf(pngPaths: string[], outPath: string): Prom
     page.drawImage(image, { x: 0, y: 0, width: DECK_W, height: DECK_H });
   }
   const out = await pdf.save();
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, out);
 }
 

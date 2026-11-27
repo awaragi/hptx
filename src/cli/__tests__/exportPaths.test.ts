@@ -15,9 +15,9 @@ describe('exportPaths', () => {
     });
     expect(p.name).toBe('q3-review');
     expect(p.pngDir).toBe(path.join('/repo', 'dist', 'q3-review', 'png'));
-    expect(p.pngPdfPath).toBe(path.join('/repo', 'dist', 'q3-review', 'png', 'q3-review.pdf'));
-    expect(p.pptxPath).toBe(path.join('/repo', 'dist', 'q3-review', 'png', 'q3-review.pptx'));
-    expect(p.printPdfPath).toBe(path.join('/repo', 'dist', 'q3-review.pdf'));
+    expect(p.pngPdfPath).toBe(path.join('/repo', 'dist', 'q3-review', 'pdf', 'q3-review.pdf'));
+    expect(p.pptxPath).toBe(path.join('/repo', 'dist', 'q3-review', 'pptx', 'q3-review.pptx'));
+    expect(p.printPdfPath).toBe(path.join('/repo', 'dist', 'q3-review', 'print', 'q3-review.pdf'));
   });
 
   it('rejects an empty presentation name', () => {

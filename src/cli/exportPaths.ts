@@ -7,11 +7,11 @@ export interface ExportArtifactPaths {
   name: string;
   /** Directory for PNG frames: `<dir(output)>/<name>/png`. */
   pngDir: string;
-  /** Raster concat PDF: `<pngDir>/<name>.pdf`. */
+  /** Raster concat PDF: `<dir(output)>/<name>/pdf/<name>.pdf`. */
   pngPdfPath: string;
-  /** PNG-frame PowerPoint: `<pngDir>/<name>.pptx`. */
+  /** PNG-frame PowerPoint: `<dir(output)>/<name>/pptx/<name>.pptx`. */
   pptxPath: string;
-  /** Print PDF: `<dir(output)>/<name>.pdf`. */
+  /** Print PDF: `<dir(output)>/<name>/print/<name>.pdf`. */
   printPdfPath: string;
 }
 
@@ -28,14 +28,14 @@ export function exportArtifactPaths(input: ExportArtifactPathsInput): ExportArti
   if (!name) throw new Error('Export presentation name (title slug) must be non-empty');
   const { outputPath } = input;
   const outDir = path.dirname(outputPath);
-  const pngDir = path.join(outDir, name, 'png');
+  const deckDir = path.join(outDir, name);
   return {
     outputPath,
     name,
-    pngDir,
-    pngPdfPath: path.join(pngDir, `${name}.pdf`),
-    pptxPath: path.join(pngDir, `${name}.pptx`),
-    printPdfPath: path.join(outDir, `${name}.pdf`),
+    pngDir: path.join(deckDir, 'png'),
+    pngPdfPath: path.join(deckDir, 'pdf', `${name}.pdf`),
+    pptxPath: path.join(deckDir, 'pptx', `${name}.pptx`),
+    printPdfPath: path.join(deckDir, 'print', `${name}.pdf`),
   };
 }
 

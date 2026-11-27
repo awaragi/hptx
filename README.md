@@ -215,9 +215,9 @@ Presentation name is the slug of the resolved deck title (CLI `--title` → `dec
 | Format | Writes |
 | --- | --- |
 | `png` (default) | `dist/<name>/png/<paddedSlide>-<slideKey>-<paddedStep>.png` for stepped slides; `<paddedSlide>-<slideKey>.png` with no steps (agenda is `0-agenda.png`; indices padded to sort) at 1920×1080 (Full HD, 16:9) |
-| `pdf` | those PNGs plus `dist/<name>/png/<name>.pdf` (PNG pages concatenated) |
-| `pptx` | those PNGs plus `dist/<name>/png/<name>.pptx` (one full-bleed image slide per PNG, 16:9) |
-| `print` | `dist/<name>.pdf` via the shell print layout (not the PNG stack) |
+| `pdf` | those PNGs plus `dist/<name>/pdf/<name>.pdf` (PNG pages concatenated) |
+| `pptx` | those PNGs plus `dist/<name>/pptx/<name>.pptx` (one full-bleed image slide per PNG, 16:9) |
+| `print` | `dist/<name>/print/<name>.pdf` via the shell print layout (not the PNG stack) |
 
 Requires Google Chrome installed. Export uses `playwright-core` with channel `chrome` and does not download a browser; missing Chrome fails with a clear error. For an interactive print-layout PDF, use Cmd/Ctrl+P on the previewed or built deck HTML.
 

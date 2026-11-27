@@ -108,4 +108,15 @@ describe('stitchPngsToPdf', () => {
     expect(fs.existsSync(out)).toBe(true);
     expect(fs.statSync(out).size).toBeGreaterThan(100);
   });
+
+  it('creates a missing parent directory before writing', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hptx-export-'));
+    const a = path.join(dir, 'a-0.png');
+    fs.writeFileSync(a, PNG);
+    const out = path.join(dir, 'pdf', 'deck.pdf');
+    expect(fs.existsSync(path.dirname(out))).toBe(false);
+    await stitchPngsToPdf([a], out);
+    expect(fs.existsSync(out)).toBe(true);
+    expect(fs.statSync(out).size).toBeGreaterThan(100);
+  });
 });
