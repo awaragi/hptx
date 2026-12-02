@@ -323,6 +323,7 @@ examples of the contract, not the limit of what a slide can be.
 | `cardGrid` | Grid of icon cards with a detail modal |
 | `stepper` | Process steps revealed one at a time |
 | `d3Chart` | Themed D3 bar chart that steps through data series |
+| `mermaidFlow` | Themed Mermaid flowchart; ←/→ highlight nodes, Enter or click opens detail |
 | `blank` | Minimal skeleton showing every contract piece |
 
 Since slides are just HTML, you are encouraged to go beyond the templates.

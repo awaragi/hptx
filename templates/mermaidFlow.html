@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mermaid flow</title>
+<!--
+  Template: mermaidFlow — themed Mermaid flowchart; ←/→ highlight nodes, Enter or click opens detail.
+  Needs the Mermaid CDN script in deck.json `scripts` (npm run new adds it).
+  Edit nodes in the JSON data block and the flowchart in the text/plain block; keep node ids in sync.
+  Pass the chart host element into Mermaid (render into it); do not pass selector strings.
+  Rules: shell/contract/SLIDE-CONTRACT.md · API: shell/contract/slide-contract.d.ts
+-->
+<link rel="stylesheet" href="../shell/contract/slide-contract.css">
+<style>
+  :scope { justify-content: flex-start; }
+  .mf-body {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .mf-chart-slot {
+    flex: 1; min-height: 0;
+  }
+  .mf-chart {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 48px 56px;
+    border-radius: 18px;
+    background: var(--panel); border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .mf-chart svg {
+    display: block;
+    flex: 0 0 auto;
+  }
+  .mf-chart .cluster rect {
+    rx: 12px; ry: 12px;
+    fill: rgba(var(--brand-rgb), .06) !important;
+    stroke: var(--line) !important;
+  }
+  .mf-chart .cluster-label foreignObject,
+  .mf-chart .cluster span { color: var(--text-dim) !important; }
+  .mf-chart g.node { cursor: pointer; transition: opacity .25s var(--ease); }
+  .mf-chart g.node.is-dim { opacity: .78; }
+  .mf-chart g.node.is-current { opacity: 1; }
+  .mf-chart g.node.is-current rect,
+  .mf-chart g.node.is-current polygon,
+  .mf-chart g.node.is-current circle,
+  .mf-chart g.node.is-current path {
+    stroke: var(--brand) !important;
+    stroke-width: 4px !important;
+  }
+  .mf-notes {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px 28px;
+    align-items: center;
+    padding: 20px 26px;
+    border-radius: 16px;
+    background: var(--panel); border: 1px solid var(--line);
+  }
+  .mf-notes-copy { min-width: 0; }
+  .mf-notes h3 { margin: 0 0 8px; font-size: 26px; color: var(--text-strong); }
+  .mf-notes p { margin: 0; font-size: 22px; line-height: 1.45; color: var(--text-dim); }
+  .mf-hint {
+    margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .mf-hint kbd {
+    font: inherit; font-size: 12px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text-strong);
+  }
+</style>
+<script>
+  var nodes = [];
+  var current = 0;
+  var renderSeq = 0;
+  var deckApi = null;
+
+  function themeVariables(D) {
+    return {
+      background: D.cssVar('--panel'),
+      primaryColor: D.cssVar('--panel-2'),
+      primaryTextColor: D.cssVar('--text-strong'),
+      primaryBorderColor: D.cssVar('--brand'),
+      secondaryColor: D.cssVar('--panel'),
+      tertiaryColor: D.cssVar('--bg'),
+      lineColor: D.cssVar('--line'),
+      textColor: D.cssVar('--text-strong'),
+      mainBkg: D.cssVar('--panel-2'),
+      nodeBorder: D.cssVar('--brand'),
+      clusterBkg: D.cssVar('--panel'),
+      titleColor: D.cssVar('--text-strong'),
+      edgeLabelBackground: D.cssVar('--panel'),
+      clusterBorder: D.cssVar('--line'),
+      actorBorder: D.cssVar('--brand'),
+      actorBkg: D.cssVar('--panel-2'),
+      actorTextColor: D.cssVar('--text-strong'),
+      actorLineColor: D.cssVar('--line'),
+      fontSize: '48px'
+    };
+  }
+
+  function fitSvg(host) {
+    var svg = host.querySelector('svg');
+    if (!svg) return;
+
+    /* Crop empty Mermaid margin so scale uses real content bounds. */
+    try {
+      var root = svg.querySelector('g') || svg;
+      var box = root.getBBox();
+      if (box && box.width > 0 && box.height > 0) {
+        var crop = 6;
+        svg.setAttribute(
+          'viewBox',
+          [box.x - crop, box.y - crop, box.width + crop * 2, box.height + crop * 2].join(' ')
+        );
+      }
+    } catch (_err) { /* getBBox can throw before layout */ }
+
+    var parts = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+    var vbW = parts[2];
+    var vbH = parts[3];
+    /* Panel is full-bleed; size the SVG inside the padded content box. */
+    var maxW = Math.max(0, host.clientWidth - 112);
+    var maxH = Math.max(0, host.clientHeight - 96);
+    if (!(vbW > 0 && vbH > 0 && maxW > 0 && maxH > 0)) return;
+
+    var scale = Math.min(maxW / vbW, maxH / vbH);
+    var svgW = Math.max(1, Math.floor(vbW * scale));
+    var svgH = Math.max(1, Math.floor(vbH * scale));
+
+    host.style.width = '';
+    host.style.height = '';
+    svg.removeAttribute('style');
+    svg.setAttribute('width', String(svgW));
+    svg.setAttribute('height', String(svgH));
+    svg.style.width = svgW + 'px';
+    svg.style.height = svgH + 'px';
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  }
+
+  function nodeMatches(el, id) {
+    if (!id) return false;
+    var eid = el.id || '';
+    return eid === id || eid.indexOf('flowchart-' + id + '-') === 0;
+  }
+
+  function paintNotes(i) {
+    var n = nodes[i];
+    if (!n) return;
+    document.getElementById('mfNoteTitle').textContent = n.title;
+    document.getElementById('mfNoteText').textContent = n.summary;
+  }
+
+  function highlight(i) {
+    current = i;
+    var host = document.getElementById('mfChart');
+    if (!host) return;
+    var id = nodes[i] && nodes[i].id;
+    host.querySelectorAll('g.node').forEach(function (el) {
+      var on = nodeMatches(el, id);
+      el.classList.toggle('is-current', on);
+      el.classList.toggle('is-dim', !on);
+    });
+    paintNotes(i);
+  }
+
+  function openDetail(i) {
+    var n = nodes[i];
+    if (!n || !deckApi) return;
+    deckApi.openModal(n.tag || 'Step', n.title, n.detail, n.icon);
+  }
+
+  function wireClicks(host) {
+    host.querySelectorAll('g.node').forEach(function (el) {
+      el.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var idx = -1;
+        for (var i = 0; i < nodes.length; i++) {
+          if (nodeMatches(el, nodes[i].id)) { idx = i; break; }
+        }
+        if (idx < 0) return;
+        deckApi.setStep(deckApi.currentKey(), idx);
+        openDetail(idx);
+      });
+    });
+  }
+
+  function draw() {
+    if (!window.mermaid || !deckApi) return;
+    var host = document.getElementById('mfChart');
+    var defEl = document.getElementById('mfDiagram');
+    if (!host || !defEl) return;
+    var def = defEl.textContent.replace(/^\s+|\s+$/g, '');
+    var seq = ++renderSeq;
+    var rid = 'mfSvg' + seq + '_' + Math.floor(Math.random() * 1e9);
+    window.mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: themeVariables(deckApi),
+      flowchart: {
+        htmlLabels: false,
+        curve: 'basis',
+        useMaxWidth: false,
+        nodeSpacing: 45,
+        rankSpacing: 40,
+        padding: 12
+      }
+    });
+    window.mermaid.render(rid, def).then(function (out) {
+      if (seq !== renderSeq) return;
+      host.innerHTML = out.svg;
+      fitSvg(host);
+      /* Re-measure after layout so slot size is final. */
+      requestAnimationFrame(function () {
+        if (seq !== renderSeq) return;
+        fitSvg(host);
+        wireClicks(host);
+        highlight(current);
+      });
+    }).catch(function (err) {
+      console.error('[mermaidFlow] render failed', err);
+    });
+  }
+
+  window.registerSlide({
+    title: 'Mermaid flow',
+    icon: 'cicd',
+    boot: function (D) {
+      deckApi = D;
+      nodes = JSON.parse(document.getElementById('mfData').textContent);
+      this.stepCount = nodes.length;
+      D.onThemeRefresh(function () { draw(); });
+      draw();
+    },
+    stepCount: 0,
+    landingStep: 0,
+    setStep: highlight,
+    activateStep: function () {
+      var i = window.Deck.stepIndex(window.Deck.currentKey());
+      if (typeof i !== 'number') i = current;
+      openDetail(i);
+    },
+    onReset: function () { highlight(0); },
+    redraw: draw
+  });
+</script>
+</head>
+<body>
+  <div class="eyebrow">Process</div>
+  <h1 class="slide-title">A stepped Mermaid flowchart</h1>
+  <p class="slide-sub">Branches, decisions, and subgraphs — ← / → highlight (clicker-safe); Enter or click for detail.</p>
+  <div class="mf-body">
+    <div class="mf-chart-slot">
+      <div class="mf-chart" id="mfChart" aria-label="Delivery flowchart"></div>
+    </div>
+    <div class="mf-notes">
+      <div class="mf-notes-copy">
+        <h3 id="mfNoteTitle"></h3>
+        <p id="mfNoteText"></p>
+      </div>
+      <p class="mf-hint"><kbd>←</kbd> <kbd>→</kbd> highlight · <kbd>Enter</kbd> or click for detail</p>
+    </div>
+  </div>
+
+  <script type="application/json" id="mfData">
+    [
+      {
+        "id": "Request",
+        "icon": "idea",
+        "tag": "Intake",
+        "title": "Request",
+        "summary": "A Demo stakeholder opens a request with a desired outcome.",
+        "detail": "<p>Capture who asked, what changed, and how we will know it worked.</p>"
+      },
+      {
+        "id": "Clarify",
+        "icon": "requirements",
+        "tag": "Intake",
+        "title": "Clarify",
+        "summary": "Turn the ask into a testable claim and constraints.",
+        "detail": "<p>Write the success signal before any build work starts.</p>"
+      },
+      {
+        "id": "Priority",
+        "icon": "flag",
+        "tag": "Decision",
+        "title": "Priority?",
+        "summary": "Ship this slice now, or park it in the backlog?",
+        "detail": "<p><strong>Now</strong> continues into build. <strong>Later</strong> waits in backlog until capacity opens.</p>"
+      },
+      {
+        "id": "Backlog",
+        "icon": "database",
+        "tag": "Parking",
+        "title": "Backlog",
+        "summary": "Deferred work stays visible until triage pulls it forward.",
+        "detail": "<p>Backlog items re-enter through clarify when priority changes.</p>"
+      },
+      {
+        "id": "Build",
+        "icon": "develop",
+        "tag": "Build",
+        "title": "Build",
+        "summary": "Implement the slice and run the checks the team trusts.",
+        "detail": "<p>Keep the change reviewable in one sitting and linked to the intake claim.</p>"
+      },
+      {
+        "id": "Review",
+        "icon": "eye",
+        "tag": "Build",
+        "title": "Review",
+        "summary": "Peer review confirms the claim still holds.",
+        "detail": "<p>Check correctness, risk, and whether the slice matches intake.</p>"
+      },
+      {
+        "id": "Gate",
+        "icon": "shield",
+        "tag": "Decision",
+        "title": "Ready?",
+        "summary": "Final go / no-go before production.",
+        "detail": "<p><strong>Yes</strong> deploys. <strong>No</strong> returns to build.</p>"
+      },
+      {
+        "id": "Deploy",
+        "icon": "deploy",
+        "tag": "Ship",
+        "title": "Deploy",
+        "summary": "Ship through the standard Demo release path.",
+        "detail": "<p>Use the usual controls; no one-off production steps.</p>"
+      },
+      {
+        "id": "Done",
+        "icon": "check",
+        "tag": "Ship",
+        "title": "Done",
+        "summary": "Confirm the success signal and close the loop.",
+        "detail": "<p>Record what shipped and what we learned for the next slice.</p>"
+      }
+    ]
+  </script>
+  <script type="text/plain" id="mfDiagram">
+flowchart LR
+  Request([Request]) --> Clarify[Clarify] --> Priority{Priority?}
+  Priority -->|Later| Backlog[(Backlog)]
+  Priority -->|Now| Build[/Build + checks/]
+  Build --> Review[Review] --> Gate{Ready?}
+  Gate -->|No| Build
+  Gate -->|Yes| Deploy[[Deploy]] --> Done([Done])
+  </script>
+</body>
+</html>
