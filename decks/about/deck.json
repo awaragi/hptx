@@ -3,7 +3,8 @@
   "cover": "cover.html",
   "slides": [
     "escape.html",
-    "agent.html"
+    "agent.html",
+    "journey.html"
   ],
   "title": "About hptx",
   "output": "../../dist/about.html",
