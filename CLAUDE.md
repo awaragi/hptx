@@ -19,6 +19,28 @@ All features and non-trivial changes go through OpenSpec. See
 `.cursor/rules/openspec-required.mdc` and `openspec/`. Slash commands:
 `/opsx-propose`, `/opsx-apply`, `/opsx-explore`, `/opsx-archive`.
 
+## Versioning
+
+Bump `package.json` (and the lockfile) **once per shipped change**, in the same
+commit that lands the behavior — do not batch several OpenSpec changes into one
+bump, and do not wait for a later release cut.
+
+```bash
+npm version <major|minor|patch> --no-git-tag-version
+```
+
+Pick the increment from the change:
+
+| Increment | When |
+| --- | --- |
+| **major** | Breaking: removed/renamed CLI flags, `deck.json` fields, slide-contract or Deck API changes that break existing decks |
+| **minor** | New capability or user-visible behavior (new flag, template, shell feature) |
+| **patch** | Bug fixes, docs that correct shipped behavior, refactors, dependency bumps with no behavior change |
+
+Do **not** bump for OpenSpec-only explore/propose work, or for test-only changes
+with no product behavior change. `npx hptx --version` prints `<semver> (source|bundle)`;
+rebuild the release bundle (`npm run bundle`) after a bump when publishing.
+
 ## Commands
 
 Prefer `npx hptx …` after `npm install` (no `--` before flags). `npm run … --` still works.
