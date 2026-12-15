@@ -18,7 +18,7 @@ A slide MAY contain one or more `<aside class="notes">` elements anywhere in its
 - **THEN** the deck builds and displays the slide exactly as before
 
 ### Requirement: Open, focus, or reconnect the notes window
-Pressing `N` (no modifier) MUST open the notes window when none is open, bring it to the front when it is open, and reconnect to it when it is open but no longer linked to the deck (for example after the deck window reloaded). The notes window MUST be a blank window that the deck writes into, not a second load of the deck file. Only one notes window MUST exist per deck window.
+Pressing `N` (no modifier) or activating a speaker notes button (home chrome or agenda drawer) MUST open the notes window when none is open, bring it to the front when it is open, and reconnect to it when it is open but no longer linked to the deck (for example after the deck window reloaded). A speaker notes button MUST NOT close the notes window. The notes window MUST be a blank window that the deck writes into, not a second load of the deck file. Only one notes window MUST exist per deck window.
 
 #### Scenario: First press opens
 - **WHEN** no notes window is open and the presenter presses `N`
@@ -31,6 +31,10 @@ Pressing `N` (no modifier) MUST open the notes window when none is open, bring i
 #### Scenario: Reconnect after reload
 - **WHEN** the deck window is reloaded while the notes window stays open, and the presenter then presses `N`
 - **THEN** the notes window shows the current slide's notes again and follows navigation
+
+#### Scenario: Button never closes
+- **WHEN** the notes window is open and the presenter activates a speaker notes button
+- **THEN** no new window opens, the existing notes window stays open and is brought forward
 
 ### Requirement: Close the notes window
 Pressing `⇧N` in the deck window or the notes window MUST close the notes window. When no notes window is open, `⇧N` MUST do nothing.
@@ -190,3 +194,23 @@ The notes window toolbar MUST include a clicker-mode switch beside the theme and
 #### Scenario: Switch follows deck
 - **WHEN** the presenter flips clicker mode on the deck home or in Settings → Playback while the notes window is open
 - **THEN** the notes window clicker switch shows the same on/off state
+### Requirement: Visible message when the notes window cannot open
+When the deck cannot open or reach the notes window (popups blocked, or a sandboxed embed without popup permission), from `N` or a notes button, the deck window MUST show a short message that notes cannot open in this view and suggesting downloading the file to open it in a browser. It MUST be announced to assistive technology, dismiss itself after a few seconds, and not block deck input.
+
+#### Scenario: Popup blocked on N
+- **GIVEN** the browser refuses to open a new window for the deck
+- **WHEN** the presenter presses `N`
+- **THEN** the deck window shows the notes-unavailable message and the deck stays on the current slide
+
+#### Scenario: Popup blocked from the drawer button
+- **GIVEN** the browser refuses to open a new window for the deck
+- **WHEN** the presenter activates the speaker notes button in the agenda drawer
+- **THEN** the notes-unavailable message is shown and the drawer stays open
+
+#### Scenario: Message dismisses itself
+- **WHEN** the notes-unavailable message is shown and the presenter does nothing
+- **THEN** the message is no longer visible after a few seconds
+
+#### Scenario: No message on success
+- **WHEN** the notes window opens or is focused successfully
+- **THEN** no notes-unavailable message is shown

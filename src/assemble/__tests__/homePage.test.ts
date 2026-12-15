@@ -96,15 +96,14 @@ describe('shell home page (jsdom)', () => {
     expect(Deck.currentKey()).toBe('agenda');
   });
 
-  it('lists only arrow and ? hints on home; drawer strip matches', async () => {
+  it('lists arrow, N, and ? hints on home; drawer strip shows arrows and ?', async () => {
     const { home, doc, key } = await boot(DECK);
     const keys = [...home.querySelectorAll('.title-kbd-hint .key')].map((e) =>
       [...e.querySelectorAll('kbd')].map((k) => k.textContent).join('/'),
     );
-    expect(keys).toEqual(['←/→', '↑/↓', '?']);
-    expect(home.querySelectorAll('.title-kbd-hint kbd').length).toBe(5);
+    expect(keys).toEqual(['←/→', '↑/↓', 'N', '?']);
+    expect(home.querySelectorAll('.title-kbd-hint kbd').length).toBe(6);
     expect(keys).not.toContain('H');
-    expect(keys).not.toContain('N');
     expect(keys).not.toContain('0–9');
     key('m');
     const hint = doc.querySelector('.nav-drawer-hint')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';

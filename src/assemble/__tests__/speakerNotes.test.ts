@@ -35,7 +35,7 @@ afterEach(() => {
   for (const d of doms.splice(0)) d.window.close();
 });
 
-async function boot(files: Record<string, string>, opts: { stored?: Record<string, string> } = {}) {
+async function boot(files: Record<string, string>, opts: { stored?: Record<string, string>; blockPopups?: boolean } = {}) {
   const { html } = await assembleDeck(makeDeckDir(files), {});
   const errors: string[] = [];
   const popups: Record<string, Popup> = {};
@@ -53,7 +53,9 @@ async function boot(files: Record<string, string>, opts: { stored?: Record<strin
       win.addEventListener('error', (e) => errors.push(String((e as ErrorEvent).message)));
       const origError = win.console.error.bind(win.console);
       win.console.error = (...args: unknown[]) => { errors.push(args.map(String).join(' ')); origError(...args); };
+      win.console.warn = () => {};
       win.open = ((_url: string, name: string) => {
+        if (opts.blockPopups) return null;
         const existing = popups[name];
         if (existing && !existing.closed) return existing;
         const pdom = new JSDOM('', { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/' });
@@ -99,14 +101,154 @@ describe('speaker notes on the canvas', () => {
     expect(doc.defaultView!.getComputedStyle(aside).display).toBe('none');
   });
 
-  it('documents N under Settings → Help, not on the home hint list', async () => {
+  it('documents N on the home hint list (before ?) and under Settings → Help', async () => {
     const { doc, key } = await boot(DECK);
     const keys = [...doc.querySelectorAll('[data-slide="agenda"] .title-kbd-hint .key')].map((e) => e.textContent);
-    expect(keys).not.toContain('N');
-    expect(keys).toContain('?');
+    expect(keys.slice(-2)).toEqual(['N', '?']);
     key('?');
     const helpKeys = [...doc.querySelectorAll('#tcPanelHelp .tc-help-row .key')].map((e) => e.textContent);
     expect(helpKeys).toContain('N');
+  });
+});
+
+describe('speaker notes entry points (jsdom)', () => {
+  const status = (doc: Document) => doc.getElementById('deckStatus') as HTMLElement;
+  const drawerOpen = (doc: Document) => doc.getElementById('navDrawer')?.classList.contains('open') ?? false;
+
+  it('shows a visible message when the notes window is blocked, and none on success', async () => {
+    const blocked = await boot(DECK, { blockPopups: true });
+    blocked.key('n');
+    expect(status(blocked.doc).classList.contains('is-visible')).toBe(true);
+    expect(status(blocked.doc).getAttribute('role')).toBe('status');
+    expect(status(blocked.doc).textContent).toMatch(/can.t open in this view/);
+    expect(status(blocked.doc).textContent).toMatch(/Download the file/);
+    expect(blocked.Deck.currentKey()).toBe('agenda');
+
+    const ok = await boot(DECK);
+    ok.key('n');
+    expect(ok.notes().closed).toBe(false);
+    expect(status(ok.doc).classList.contains('is-visible')).toBe(false);
+  });
+
+  it('home notes button is home-only, opens like N, and never closes the window', async () => {
+    const { doc, Deck, notes, opened, errors } = await boot(DECK);
+    expect(errors).toEqual([]);
+    const btn = doc.getElementById('deckNotesBtn') as HTMLButtonElement;
+    const css = () => doc.defaultView!.getComputedStyle(btn).display;
+    expect(btn.getAttribute('aria-label')).toBe('Open speaker notes');
+    expect(btn.title).toContain('(N)');
+    expect(btn.nextElementSibling?.id).toBe('deckSettingsBtn');
+    expect(btn.previousElementSibling?.id).toBe('clickerToggleWrap');
+    expect(css()).toBe('flex');
+    btn.click();
+    expect(opened()).toBe(1);
+    btn.click();
+    expect(opened()).toBe(1);
+    expect(notes().closed).toBe(false);
+    Deck.goToKey('overview');
+    expect(css()).toBe('none');
+  });
+
+  it('shows the notes button for a deck without notes', async () => {
+    const { doc, notes } = await boot({
+      'deck.json': JSON.stringify({ output: 'o.html', slides: ['closing.html'] }),
+      'closing.html': slide('Closing'),
+    });
+    const btn = doc.getElementById('deckNotesBtn') as HTMLButtonElement;
+    expect(doc.defaultView!.getComputedStyle(btn).display).toBe('flex');
+    btn.click();
+    expect(notes().closed).toBe(false);
+  });
+
+  it('drawer shows the home tools in order', async () => {
+    const { doc, Deck, key } = await boot(DECK);
+    Deck.goToKey('overview');
+    key('m');
+    expect(drawerOpen(doc)).toBe(true);
+    const tools = doc.getElementById('navDrawerTools')!;
+    expect(tools.previousElementSibling?.classList.contains('nav-drawer-head')).toBe(true);
+    const ids = [...tools.querySelectorAll('input, button')].map((e) => e.id);
+    expect(ids).toEqual(['navThemeCheckbox', 'navTimerCheckbox', 'navClickerCheckbox', 'navNotesBtn', 'navSettingsBtn']);
+  });
+
+  it('drawer switches stay in sync with home, Playback, and storage', async () => {
+    const { doc, Deck, key, dom } = await boot(DECK);
+    Deck.goToKey('overview');
+    key('m');
+    const nav = (id: string) => doc.getElementById(id) as HTMLInputElement;
+
+    nav('navClickerCheckbox').click();
+    expect(Deck.clickerMode()).toBe(true);
+    expect(nav('clickerCheckbox').checked).toBe(true);
+    expect(nav('tcClickerMode').checked).toBe(true);
+    expect(dom.window.localStorage.getItem('hptx/o/clicker')).toBe('true');
+    key('k');
+    expect(nav('navClickerCheckbox').checked).toBe(false);
+    nav('tcClickerMode').click();
+    expect(nav('navClickerCheckbox').checked).toBe(true);
+
+    const before = doc.documentElement.getAttribute('data-theme');
+    nav('navThemeCheckbox').click();
+    const after = doc.documentElement.getAttribute('data-theme');
+    expect(after).not.toBe(before);
+    expect(nav('themeCheckbox').checked).toBe(after === 'dark');
+    key('a');
+    expect(nav('navThemeCheckbox').checked).toBe(before === 'dark');
+
+    nav('navTimerCheckbox').click();
+    expect(nav('timerCheckbox').checked).toBe(true);
+    expect(dom.window.localStorage.getItem('hptx/o/timer')).toBe('true');
+    key('t');
+    expect(nav('navTimerCheckbox').checked).toBe(false);
+  });
+
+  it('drawer switches are disabled under theme locks; notes stays enabled', async () => {
+    const lock =
+      ':root { --brand: #654321; --deck-theme-toggle-display: none; --deck-timer-toggle-display: none;' +
+      ' --deck-clicker-toggle-display: none; --deck-settings-gear-display: none; }';
+    const { doc } = await boot(DECK, { stored: { 'hptx/o/custom-theme-css': lock } });
+    for (const id of ['navThemeCheckbox', 'navTimerCheckbox', 'navClickerCheckbox']) {
+      expect((doc.getElementById(id) as HTMLInputElement).disabled).toBe(true);
+    }
+    expect((doc.getElementById('navNotesBtn') as HTMLButtonElement).disabled).toBe(false);
+    expect(doc.defaultView!.getComputedStyle(doc.getElementById('navNotesBtn')!).display).toBe('flex');
+  });
+
+  it('drawer notes button opens notes and closes the drawer; blocked keeps it open', async () => {
+    const ok = await boot(DECK);
+    ok.Deck.goToKey('process');
+    ok.key('m');
+    (ok.doc.getElementById('navNotesBtn') as HTMLButtonElement).click();
+    expect(ok.notes().closed).toBe(false);
+    expect(ok.text('nwTitle')).toBe('Process');
+    expect(drawerOpen(ok.doc)).toBe(false);
+
+    const blocked = await boot(DECK, { blockPopups: true });
+    blocked.Deck.goToKey('process');
+    blocked.key('m');
+    (blocked.doc.getElementById('navNotesBtn') as HTMLButtonElement).click();
+    expect(drawerOpen(blocked.doc)).toBe(true);
+    expect(status(blocked.doc).classList.contains('is-visible')).toBe(true);
+  });
+
+  it('drawer Settings button closes the drawer and opens Settings', async () => {
+    const { doc, Deck, key } = await boot(DECK);
+    Deck.goToKey('overview');
+    key('m');
+    (doc.getElementById('navSettingsBtn') as HTMLButtonElement).click();
+    expect(drawerOpen(doc)).toBe(false);
+    expect(doc.getElementById('themeCustomizer')?.classList.contains('open')).toBe(true);
+  });
+
+  it('Enter on a focused drawer tool does not pick an agenda slide', async () => {
+    const { doc, Deck, key } = await boot(DECK);
+    Deck.goToKey('overview');
+    key('m');
+    (doc.getElementById('navNotesBtn') as HTMLButtonElement).focus();
+    key('ArrowDown');
+    key('Enter');
+    expect(Deck.currentKey()).toBe('overview');
+    expect(drawerOpen(doc)).toBe(true);
   });
 });
 

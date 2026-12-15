@@ -130,19 +130,25 @@
   }
   /* ---------- theme toggle + settings gear ---------- */
   .chrome-theme-tools{ display:flex; align-items:center; gap:10px; pointer-events:auto; }
-  .deck-settings-btn{
+  .deck-settings-btn, .deck-notes-btn{
     appearance:none; font:inherit;
     display:var(--deck-settings-gear-display); align-items:center; justify-content:center;
     width:30px; height:30px; padding:0; border-radius:6px; border:none;
     background:transparent; color:var(--text-dim); cursor:pointer;
     transition:background .2s var(--ease), color .2s var(--ease); flex-shrink:0;
   }
-  .deck-settings-btn .icon{ width:14px; height:14px; stroke-width:1.5; opacity:.85; }
-  .deck-settings-btn:hover{ background:rgba(var(--ink-rgb),.04); color:var(--text); }
-  .deck-settings-btn:hover .icon{ opacity:1; }
-  html[data-theme="dark"] .deck-settings-btn:hover{ background:rgba(var(--paper-rgb),.04); }
+  .deck-settings-btn .icon, .deck-notes-btn .icon{ width:14px; height:14px; stroke-width:1.5; opacity:.85; }
+  .deck-notes-btn .icon{ width:16px; height:16px; }
+  .deck-settings-btn:hover, .deck-notes-btn:hover{ background:rgba(var(--ink-rgb),.04); color:var(--text); }
+  .deck-settings-btn:hover .icon, .deck-notes-btn:hover .icon{ opacity:1; }
+  html[data-theme="dark"] .deck-settings-btn:hover,
+  html[data-theme="dark"] .deck-notes-btn:hover{ background:rgba(var(--paper-rgb),.04); }
   .deck-settings-btn.is-not-agenda{ visibility:hidden; opacity:0; pointer-events:none; }
-  .deck-settings-btn:focus-visible{ outline:2px solid rgba(var(--brand-rgb),.35); outline-offset:2px; }
+  .deck-settings-btn:focus-visible, .deck-notes-btn:focus-visible{ outline:2px solid rgba(var(--brand-rgb),.35); outline-offset:2px; }
+  /* Speaker notes button: always available (no theme lock token); home only in the top chrome. */
+  .deck-notes-btn{ display:flex; }
+  #deckNotesBtn{ display:none; margin-left:14px; }
+  html.is-deck-home #deckNotesBtn{ display:flex; }
   .theme-toggle{ display:flex; align-items:center; gap:8px; }
   /* Visible on the home page only; content slides hide the control to reduce distraction. A still works when the theme token allows it. */
   #themeToggleWrap{ display:none; }
@@ -402,6 +408,37 @@
     border:1px solid var(--line); background:var(--panel-2); color:var(--text);
   }
   .nav-drawer-hint kbd + kbd{ margin-left:4px; }
+  /* Drawer tools: the home chrome tools, reachable from every slide; same theme lock tokens. */
+  .nav-drawer-tools{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap; flex-shrink:0;
+    margin:-4px 4px 10px; padding:0 0 12px; border-bottom:1px solid var(--line);
+  }
+  .nav-drawer-tools .theme-toggle{ opacity:.55; }
+  .nav-drawer-tools .theme-toggle.is-on{ opacity:1; }
+  .nav-drawer-tools .theme-toggle.is-on .toggle-icon{ color:var(--text-strong); }
+  .nav-drawer-tools .nav-tool-flag .switch .slider::before{ background:var(--text-dim); }
+  .nav-drawer-tools .nav-tool-flag.is-on .switch .slider{
+    background:rgba(var(--brand-rgb), .18);
+    border-color:rgba(var(--brand-rgb), .4);
+  }
+  .nav-drawer-tools .nav-tool-flag.is-on .switch .slider::before{ background:var(--brand); }
+  #navThemeToggleWrap{ display:var(--deck-theme-toggle-display); opacity:1; }
+  #navTimerToggleWrap{ display:var(--deck-timer-toggle-display); }
+  #navClickerToggleWrap{ display:var(--deck-clicker-toggle-display); }
+  .nav-drawer-tools .nav-tool-buttons{ display:flex; align-items:center; gap:4px; margin-left:auto; }
+  /* Transient deck message (e.g. speaker notes blocked in a sandboxed preview). */
+  .deck-status{
+    position:fixed; top:72px; left:50%; z-index:400; max-width:min(720px, 90%);
+    transform:translate(-50%, -8px); opacity:0; visibility:hidden; pointer-events:none;
+    padding:12px 18px; border-radius:10px; border:1px solid var(--line);
+    background:var(--surface); color:var(--text-strong); font-size:15px; line-height:1.45;
+    box-shadow:0 12px 36px rgba(var(--ink-rgb),.28);
+    transition:opacity .25s var(--ease), transform .25s var(--ease), visibility 0s linear .25s;
+  }
+  .deck-status.is-visible{
+    opacity:1; visibility:visible; transform:translate(-50%, 0);
+    transition:opacity .25s var(--ease), transform .25s var(--ease);
+  }
   /* ---------- Print / PDF (1920×1080 native pages, Cmd/Ctrl+P) ---------- */
   @page{
     size: 17.8125in 11.53125in;
@@ -429,6 +466,7 @@
     html.deck-print-mode .hint,
     html.deck-print-mode #fsPrompt,
     html.deck-print-mode .nav-drawer,
+    html.deck-print-mode .deck-status,
     html.deck-print-mode #appLoader{
       display: none !important;
     }
@@ -460,7 +498,8 @@
   html.deck-print-mode .navdots,
   html.deck-print-mode .counter,
   html.deck-print-mode .arrows,
-  html.deck-print-mode .hint{
+  html.deck-print-mode .hint,
+  html.deck-print-mode .deck-status{
     display: none !important;
   }
   html.deck-print-mode .deck.deck-viewport-fit{
@@ -765,6 +804,7 @@
   <div class="deck-canvas" id="deckCanvas">
 <div id="deckTimerFlash" aria-hidden="true"></div>
 <div class="progress" id="progressBar" style="width:12.5%"></div>
+<div class="deck-status" id="deckStatus" role="status" aria-live="polite"></div>
 
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <div class="nav-drawer-backdrop" id="navDrawerBackdrop" tabindex="-1"></div>
@@ -774,6 +814,29 @@
       <button type="button" class="nav-drawer-close" id="navDrawerClose" aria-label="Close agenda">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
+    </div>
+    <div class="nav-drawer-tools" id="navDrawerTools">
+      <label class="theme-toggle" id="navThemeToggleWrap" title="Toggle appearance (A)">
+        <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+        <span class="switch"><input type="checkbox" id="navThemeCheckbox" aria-label="Dark mode"><span class="slider"></span></span>
+        <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg></span>
+      </label>
+      <label class="theme-toggle nav-tool-flag" id="navTimerToggleWrap" title="Speak timer (T)">
+        <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></span>
+        <span class="switch"><input type="checkbox" id="navTimerCheckbox" aria-label="Speak timer"><span class="slider"></span></span>
+      </label>
+      <label class="theme-toggle nav-tool-flag" id="navClickerToggleWrap" title="Clicker mode (K)">
+        <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="8" r="1.5"/><path d="M9 14h6M9 17h6"/></svg></span>
+        <span class="switch"><input type="checkbox" id="navClickerCheckbox" aria-label="Clicker mode"><span class="slider"></span></span>
+      </label>
+      <div class="nav-tool-buttons">
+        <button type="button" class="deck-notes-btn" id="navNotesBtn" title="Speaker notes (N)" aria-label="Open speaker notes">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        </button>
+        <button type="button" class="deck-settings-btn" id="navSettingsBtn" title="Settings" aria-label="Open settings">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
     </div>
     <div class="nav-drawer-list" id="navDrawerList"></div>
     <p class="nav-drawer-hint"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>?</kbd> help</p>
@@ -805,6 +868,9 @@
         <span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="8" r="1.5"/><path d="M9 14h6M9 17h6"/></svg></span>
         <span class="switch"><input type="checkbox" id="clickerCheckbox" aria-label="Clicker mode"><span class="slider"></span></span>
       </label>
+      <button type="button" class="deck-notes-btn" id="deckNotesBtn" title="Speaker notes (N)" aria-label="Open speaker notes">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      </button>
       <button type="button" class="deck-settings-btn" id="deckSettingsBtn" title="Settings" aria-label="Open settings">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
@@ -828,6 +894,7 @@
           <div class="title-kbd-hints">
             <p class="title-kbd-hint" id="titleKbdHintNavLeftRight" data-kbd-nav="lr"><span class="key"><kbd>←</kbd><kbd>→</kbd></span><span class="kbd-desc">highlight a section on the page</span></p>
             <p class="title-kbd-hint" id="titleKbdHintNavUpDown" data-kbd-nav="ud"><span class="key"><kbd>↑</kbd><kbd>↓</kbd></span><span class="kbd-desc">navigate between pages</span></p>
+            <p class="title-kbd-hint" id="titleKbdHintNotes"><span class="key"><kbd>N</kbd></span><span class="kbd-desc">open speaker notes</span></p>
             <p class="title-kbd-hint"><span class="key"><kbd>?</kbd></span><span class="kbd-desc">open help (all shortcuts)</span></p>
           </div>
         </div>
@@ -1105,6 +1172,8 @@
     if(themeCheckbox) themeCheckbox.checked = !light;
     var tcDark = document.getElementById('tcDarkMode');
     if(tcDark) tcDark.checked = !light;
+    var navTheme = document.getElementById('navThemeCheckbox');
+    if(navTheme) navTheme.checked = !light;
     syncNotesTheme();
   }
   function togglePresentationTheme(){
@@ -1271,6 +1340,12 @@
     if(tcSpeak) tcSpeak.disabled = timerLocked;
     var tcClicker = document.getElementById('tcClickerMode');
     if(tcClicker) tcClicker.disabled = clickerLocked;
+    var navTheme = document.getElementById('navThemeCheckbox');
+    if(navTheme) navTheme.disabled = locked;
+    var navTimer = document.getElementById('navTimerCheckbox');
+    if(navTimer) navTimer.disabled = timerLocked;
+    var navClicker = document.getElementById('navClickerCheckbox');
+    if(navClicker) navClicker.disabled = clickerLocked;
     syncChromeLayout();
   }
   function normalizePastedThemeCss(text){
@@ -1369,6 +1444,10 @@
     if(homeCb) homeCb.checked = clickerModeEnabled;
     var wrap = document.getElementById('clickerToggleWrap');
     if(wrap) wrap.classList.toggle('is-on', clickerModeEnabled);
+    var navCb = document.getElementById('navClickerCheckbox');
+    if(navCb) navCb.checked = clickerModeEnabled;
+    var navWrap = document.getElementById('navClickerToggleWrap');
+    if(navWrap) navWrap.classList.toggle('is-on', clickerModeEnabled);
     document.documentElement.classList.toggle('deck-clicker-mode', clickerModeEnabled);
     syncTitleKbdHintsForClicker();
     if(typeof syncNotesClicker === 'function') syncNotesClicker();
@@ -2566,6 +2645,10 @@
     if(tcTimer) tcTimer.checked = !!timerModeOn;
     var wrap = document.getElementById('timerToggleWrap');
     if(wrap) wrap.classList.toggle('is-on', !!timerModeOn);
+    var navTimer = document.getElementById('navTimerCheckbox');
+    if(navTimer) navTimer.checked = !!timerModeOn;
+    var navWrap = document.getElementById('navTimerToggleWrap');
+    if(navWrap) navWrap.classList.toggle('is-on', !!timerModeOn);
     var snap = speakTimerSnapshot();
     if(snap.locked) setTimerBorderLocked(true);
     else if(!timerClock || timerClock.kind !== 'countdown' || !(timerClock.locked)) setTimerBorderLocked(false);
@@ -3007,11 +3090,21 @@
     else if(act === 'timer'){ if(!isTimerSwitchDisabled()) toggleSpeakTimerMode(); }
     else if(act === 'clicker'){ if(!isClickerSwitchDisabled()) toggleClickerMode(); }
   }
+  var DECK_STATUS_MS = 6000;
+  var deckStatusTimer = null;
+  function showDeckStatus(message){
+    var el = document.getElementById('deckStatus');
+    if(!el) return;
+    el.textContent = message;
+    el.classList.add('is-visible');
+    clearTimeout(deckStatusTimer);
+    deckStatusTimer = setTimeout(function(){ el.classList.remove('is-visible'); }, DECK_STATUS_MS);
+  }
   function openNotesWindow(){
     if(notesWinReady()){
       renderNotes();
       notesWin.focus();
-      return;
+      return true;
     }
     var w = window.open('', NOTES_WINDOW_NAME, NOTES_WINDOW_FEATURES);
     if(w && !canReachWindow(w)){
@@ -3021,7 +3114,8 @@
     }
     if(!w || !canReachWindow(w)){
       console.warn('[deck] the speaker notes window could not be opened (popup blocked?)');
-      return;
+      showDeckStatus('Speaker notes can\u2019t open in this view. Download the file and open it in your browser.');
+      return false;
     }
     notesWin = w;
     var d = w.document;
@@ -3031,6 +3125,7 @@
     syncNotesTheme();
     renderNotes();
     w.focus();
+    return true;
   }
   function closeNotesWindow(){
     if(notesWin && !notesWin.closed){
@@ -3202,6 +3297,38 @@
   });
   if(navDrawerClose) navDrawerClose.addEventListener('click', closeNavDrawer);
   if(navDrawerBackdrop) navDrawerBackdrop.addEventListener('click', closeNavDrawer);
+
+  var deckNotesBtn = document.getElementById('deckNotesBtn');
+  if(deckNotesBtn) deckNotesBtn.addEventListener('click', function(){ openNotesWindow(); });
+  var navDrawerTools = document.getElementById('navDrawerTools');
+  var navThemeCheckbox = document.getElementById('navThemeCheckbox');
+  if(navThemeCheckbox){
+    navThemeCheckbox.checked = document.documentElement.getAttribute('data-theme') === 'dark';
+    navThemeCheckbox.addEventListener('change', function(){
+      if(isThemeSwitchDisabled()){ navThemeCheckbox.checked = !navThemeCheckbox.checked; return; }
+      setPresentationTheme(!navThemeCheckbox.checked);
+    });
+  }
+  var navTimerCheckbox = document.getElementById('navTimerCheckbox');
+  if(navTimerCheckbox){
+    navTimerCheckbox.addEventListener('change', function(){ setSpeakTimerMode(navTimerCheckbox.checked); });
+  }
+  var navClickerCheckbox = document.getElementById('navClickerCheckbox');
+  if(navClickerCheckbox){
+    navClickerCheckbox.addEventListener('change', function(){ setClickerMode(navClickerCheckbox.checked); });
+  }
+  syncSpeakTimerUi();
+  setClickerMode(clickerModeEnabled, { persist:false });
+  syncThemeSwitchControl();
+  var navNotesBtn = document.getElementById('navNotesBtn');
+  if(navNotesBtn) navNotesBtn.addEventListener('click', function(){
+    if(openNotesWindow()) closeNavDrawer();
+  });
+  var navSettingsBtn = document.getElementById('navSettingsBtn');
+  if(navSettingsBtn) navSettingsBtn.addEventListener('click', function(){
+    closeNavDrawer();
+    openThemeCustomizer();
+  });
 
   var deckUpdate = update;
   update = function(){
@@ -3441,6 +3568,7 @@
         e.preventDefault(); toggleNavDrawer(e.shiftKey); return;
       }
       if(e.key === 'Escape'){ e.preventDefault(); closeNavDrawer(); return; }
+      if((e.key === 'Enter' || e.key === ' ') && navDrawerTools && navDrawerTools.contains(document.activeElement)) return;
       var navItems = navDrawerItems();
       var navItemCount = navItems.length;
       if(e.key === 'ArrowDown'){ e.preventDefault(); navKbdIndex = Math.min(navKbdIndex + 1, Math.max(0, navItemCount - 1)); applyNavDrawerFocus(); return; }
