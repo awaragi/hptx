@@ -1,6 +1,6 @@
 {
   "name": "hptx",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "Reusable HTML presentation platform: decks of standalone slide HTML files assembled into a single-file presentation.",
   "author": "Pierre Awaragi <pierre@awaragi.com>",

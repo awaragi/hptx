@@ -30,6 +30,8 @@ export interface AssembleInput {
   slug?: string;
   /** Complete playback settings baked as `data-deck-settings`. */
   settings?: DeckSettings;
+  /** Package SemVer for Settings → Help (`data-deck-hptx-version`). */
+  hptxVersion?: string;
 }
 
 function escapeText(value: string): string {
@@ -106,6 +108,11 @@ function setDeckSlug(html: string, slug: string): string {
 /** Bake complete settings JSON onto `<html data-deck-settings="…">`. */
 function setDeckSettings(html: string, settings: DeckSettings): string {
   return setHtmlDataAttr(html, 'data-deck-settings', JSON.stringify(settings));
+}
+
+/** Bake package SemVer onto `<html data-deck-hptx-version="…">` for Settings → Help. */
+function setHptxVersion(html: string, version: string): string {
+  return setHtmlDataAttr(html, 'data-deck-hptx-version', version);
 }
 
 export const SLIDE_SCOPE_OPEN = '(function (document) {';
@@ -185,7 +192,8 @@ function renderCover(cover: ParsedSlide): string {
 
 /** Assemble the shell template with deck config, theme, cover and content slides. */
 export function assembleHtml(input: AssembleInput): { html: string; warnings: string[] } {
-  const { template, config, slides, cover, themeCss, contractCss, assets, slug, settings } = input;
+  const { template, config, slides, cover, themeCss, contractCss, assets, slug, settings, hptxVersion } =
+    input;
   const warnings: string[] = [];
   let html = template;
 
@@ -199,6 +207,9 @@ export function assembleHtml(input: AssembleInput): { html: string; warnings: st
   if (slug !== undefined) html = setDeckSlug(html, slug);
   if (/<html\b/i.test(html)) {
     html = setDeckSettings(html, settings ?? PLATFORM_SETTINGS_DEFAULTS);
+    if (hptxVersion !== undefined && hptxVersion.trim()) {
+      html = setHptxVersion(html, hptxVersion.trim());
+    }
   }
   if (config.brand !== undefined || config.caption !== undefined) {
     html = setBrand(html, config.brand ?? 'Brand.', config.caption);

@@ -652,6 +652,20 @@
   }
   .tc-field label{ display:block; font-size:11px; letter-spacing:1.1px; text-transform:uppercase; color:var(--text-dim); font-weight:700; margin-bottom:8px; }
   .tc-field-hint{ font-size:12.5px; color:var(--text-dim); margin:0 0 8px; line-height:1.45; }
+  .tc-help-about{
+    margin:0 0 16px; padding:0 0 14px; border-bottom:1px solid var(--line); text-align:center;
+  }
+  .tc-help-about-version{
+    margin:0 0 8px; font-size:14px; line-height:1.45; color:var(--text); font-weight:600;
+  }
+  .tc-help-about-links{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; margin:0; font-size:13.5px; line-height:1.45;
+  }
+  .tc-help-about a{
+    color:var(--brand); text-decoration:none; font-weight:600;
+  }
+  .tc-help-about a:hover{ text-decoration:underline; }
+  .tc-help-about a:focus-visible{ outline:2px solid rgba(var(--brand-rgb),.35); outline-offset:2px; }
   .tc-help-catalog{
     display:grid; grid-template-columns:max-content auto; column-gap:16px; row-gap:8px;
     width:fit-content; max-width:100%; margin:0 auto; box-sizing:border-box;
@@ -1027,6 +1041,13 @@
       </div>
       <div class="tc-panel" role="tabpanel" id="tcPanelHelp" aria-labelledby="tcTabHelp" hidden>
         <div class="tc-field">
+          <div class="tc-help-about" id="tcHelpAbout">
+            <p class="tc-help-about-version" id="tcHelpAboutVersion">Built with <a href="https://github.com/awaragi/hptx#readme" target="_blank" rel="noopener noreferrer">hptx</a> version</p>
+            <p class="tc-help-about-links">
+              <a href="https://github.com/awaragi/hptx#readme" target="_blank" rel="noopener noreferrer">Documentation</a>
+              <a href="https://github.com/awaragi/hptx/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+            </p>
+          </div>
           <label>Keyboard shortcuts</label>
           <p class="tc-field-hint">Deck chrome shortcuts. Press <kbd>?</kbd> anytime to open this list.</p>
           <div class="tc-help-catalog">
@@ -1099,6 +1120,22 @@
 (function(){
   /* Pref keys are scoped by the baked presentation slug (data-deck-slug). Legacy flat hptx-* keys are ignored. */
   var DECK_SLUG = document.documentElement.getAttribute('data-deck-slug') || 'deck';
+  /* Package SemVer baked at assemble (`data-deck-hptx-version`) for Settings → Help. */
+  (function fillHelpAboutVersion(){
+    var el = document.getElementById('tcHelpAboutVersion');
+    if(!el) return;
+    var ver = (document.documentElement.getAttribute('data-deck-hptx-version') || '').trim();
+    var home = 'https://github.com/awaragi/hptx#readme';
+    while(el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(document.createTextNode('Built with '));
+    var a = document.createElement('a');
+    a.href = home;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = 'hptx';
+    el.appendChild(a);
+    el.appendChild(document.createTextNode(ver ? (' version ' + ver) : ' version'));
+  })();
   var LS_PREFIX = 'hptx/' + DECK_SLUG + '/';
   function lsKey(suffix){ return LS_PREFIX + suffix; }
 

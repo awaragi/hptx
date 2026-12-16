@@ -76,6 +76,16 @@ describe('assembleHtml', () => {
     expect(html).toContain('&quot;appearance&quot;:&quot;dark&quot;');
   });
 
+  it('bakes hptx package SemVer onto the html element', () => {
+    const { html } = assembleHtml({
+      template: TEMPLATE,
+      config: { output: 'o.html' },
+      slides: [slide('a')],
+      hptxVersion: '1.2.3',
+    });
+    expect(html).toMatch(/<html\b[^>]*\bdata-deck-hptx-version="1\.2\.3"/);
+  });
+
   it('does not split a brand that contains a period when caption is omitted', () => {
     const { html } = assembleHtml({
       template: TEMPLATE,
@@ -326,6 +336,10 @@ describe('assembleDeck', () => {
     expect(html).toContain('<div class="brand">Brand.</div>');
     expect(html).toContain('<div class="deck-title">o</div>');
     expect(html).toMatch(/<html\b[^>]*\bdata-deck-slug="o"/);
+    const pkgVersion = (
+      JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as { version: string }
+    ).version;
+    expect(html).toMatch(new RegExp(`data-deck-hptx-version="${pkgVersion.replace(/\./g, '\\.')}"`));
   });
 
   it('keeps layout tokens when a baked theme sets only colors, and lets a theme override them', async () => {

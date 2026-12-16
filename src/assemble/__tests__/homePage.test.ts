@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { assembleDeck } from '../index.ts';
@@ -220,6 +222,36 @@ describe('Settings theme (jsdom)', () => {
     expect(doc.getElementById('tcPromptOut')).not.toBeNull();
     expect(doc.getElementById('tcThemeInstructions')).not.toBeNull();
     expect(doc.getElementById('tcPanelHelp')).not.toBeNull();
+    const pkgVersion = (
+      JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as { version: string }
+    ).version;
+    expect(doc.getElementById('tcHelpAboutVersion')?.textContent).toBe(`Built with hptx version ${pkgVersion}`);
+    const aboutLinks = [...doc.querySelectorAll('#tcHelpAbout a')].map((a) => ({
+      text: a.textContent?.trim(),
+      href: a.getAttribute('href'),
+      target: a.getAttribute('target'),
+      rel: a.getAttribute('rel'),
+    }));
+    expect(aboutLinks).toEqual([
+      {
+        text: 'hptx',
+        href: 'https://github.com/awaragi/hptx#readme',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
+      {
+        text: 'Documentation',
+        href: 'https://github.com/awaragi/hptx#readme',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
+      {
+        text: 'Report an issue',
+        href: 'https://github.com/awaragi/hptx/issues',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
+    ]);
     expect(doc.getElementById('tcPanelHelp')?.textContent).toMatch(/0–9/);
     expect(doc.getElementById('tcPanelHelp')?.textContent).toMatch(/Navigate/);
     expect(doc.getElementById('tcPanelHelp')?.textContent).toMatch(/Jump/);

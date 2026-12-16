@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { cliPackageVersion } from '../cli/version.ts';
 import { platformRoot } from '../platformRoot.ts';
 import { assembleHtml, checkSlideScriptsSyntax } from './assembleHtml.ts';
 import { bakeLocalImages } from './bakeLocalImages.ts';
@@ -222,6 +223,7 @@ export async function assembleFromPlan(plan: AssemblePlan): Promise<AssembleDeck
     slides: parsed,
     slug: deck.slug,
     settings: deck.settings,
+    hptxVersion: cliPackageVersion(),
     ...(cover ? { cover } : {}),
     contractCss,
     assets,
