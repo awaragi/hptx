@@ -7,4 +7,7 @@ lib/
 .vite/
 coverage/
 fixtures/tiny-deck/Tiny-Deck.html
+# Export artifacts next to fixture output (`dirname(output)/<slug>/…` and print PDF)
+fixtures/tiny-deck/tiny-deck/
+fixtures/tiny-deck/tiny-deck.pdf
 hptx-*.tgz
