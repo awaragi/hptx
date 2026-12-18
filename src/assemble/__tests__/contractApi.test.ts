@@ -121,6 +121,7 @@ describe('slide-contract.css', () => {
       ['--deck-progress-edge', 'block-start'],
       ['--deck-navdots-display', 'flex'],
       ['--deck-navdots-edge', 'inline-end'],
+      ['--deck-navtabs-display', 'flex'],
       ['--deck-counter-display', 'block'],
       ['--deck-counter-inline', 'inline-start'],
       ['--deck-arrows-display', 'flex'],
@@ -132,8 +133,8 @@ describe('slide-contract.css', () => {
     expect(region).toMatch(/block-start\s*\|\s*block-end/);
     expect(region).toMatch(/inline-end\s*\|\s*inline-start/);
     expect(region).toMatch(/optional in theme\.css/i);
-    expect(region).not.toMatch(/--deck-(?:progress|navdots|counter|arrows)[^;]*\bleft\b/);
-    expect(region).not.toMatch(/--deck-(?:progress|navdots|counter|arrows)[^;]*\bright\b/);
+    expect(region).not.toMatch(/--deck-(?:progress|navdots|navtabs|counter|arrows)[^;]*\bleft\b/);
+    expect(region).not.toMatch(/--deck-(?:progress|navdots|navtabs|counter|arrows)[^;]*\bright\b/);
   });
 });
 
@@ -143,6 +144,8 @@ describe('shell chrome layout tokens', () => {
     const chrome = tpl.slice(tpl.indexOf('<style id="deck-chrome">'), tpl.indexOf('</style>', tpl.indexOf('<style id="deck-chrome">')));
     expect(chrome).toContain('display:var(--deck-progress-display)');
     expect(chrome).toContain('display:var(--deck-navdots-display)');
+    expect(chrome).toContain('display:var(--deck-navtabs-display)');
+    expect(chrome).toContain('html.is-deck-home .navtabs{ visibility:hidden');
     expect(chrome).toContain('display:var(--deck-counter-display)');
     expect(chrome).toContain('display:var(--deck-arrows-display)');
     expect(chrome).toContain('display:var(--deck-timer-toggle-display)');

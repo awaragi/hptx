@@ -50,7 +50,7 @@
     display:flex; align-items:center; justify-content:space-between;
     padding:18px 34px; pointer-events:none;
   }
-  .brand-row{ display:flex; align-items:center; gap:12px; pointer-events:auto; }
+  .brand-row{ display:flex; align-items:center; gap:12px; pointer-events:auto; flex:0 0 auto; }
   .nav-menu-slot{
     flex:0 0 30px; width:30px; height:30px; display:flex; align-items:center; justify-content:center;
   }
@@ -60,7 +60,44 @@
   }
   .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--brand); box-shadow:0 0 10px var(--brand); }
   .brand small{ display:block; font-weight:400; color:var(--text-dim); font-size:11.5px; letter-spacing:1.2px; margin-top:1px; }
-  .deck-title{ font-size:12.5px; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); pointer-events:auto; }
+  .deck-title{ font-size:12.5px; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); pointer-events:auto; white-space:nowrap; }
+  /* slide tab strip — visibility via --deck-navtabs-display; content slides only (hidden on home) */
+  .navtabs{
+    display:var(--deck-navtabs-display); align-items:center; justify-content:center; gap:6px;
+    flex:1 1 auto; min-width:0; margin:0 32px; pointer-events:auto;
+  }
+  html.is-deck-home .navtabs{ visibility:hidden; pointer-events:none; }
+  .navtabs-track{
+    display:flex; align-items:center; gap:4px; min-width:0; max-width:100%; overflow:hidden;
+    -webkit-mask-image:linear-gradient(to right, transparent 0, black var(--navtabs-fade-l, 0px), black calc(100% - var(--navtabs-fade-r, 0px)), transparent 100%);
+    mask-image:linear-gradient(to right, transparent 0, black var(--navtabs-fade-l, 0px), black calc(100% - var(--navtabs-fade-r, 0px)), transparent 100%);
+  }
+  .navtabs-tab, .navtabs-chip, .navtabs-more{
+    appearance:none; font:inherit; flex:0 0 auto; display:flex; align-items:center; gap:7px;
+    height:32px; padding:0 12px; border-radius:8px; border:1px solid transparent;
+    background:transparent; color:var(--text-dim); font-size:14px; white-space:nowrap; cursor:pointer;
+    transition:background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+  }
+  .navtabs-tab:hover, .navtabs-chip:hover, .navtabs-more:hover{ color:var(--text-strong); background:rgba(var(--ink-rgb),.04); }
+  html[data-theme="dark"] .navtabs-tab:hover,
+  html[data-theme="dark"] .navtabs-chip:hover,
+  html[data-theme="dark"] .navtabs-more:hover{ background:rgba(var(--paper-rgb),.06); }
+  .navtabs-tab.is-current{ color:var(--text-strong); background:rgba(var(--brand-rgb),.10); border-color:rgba(var(--brand-rgb),.35); }
+  .navtabs-tab:focus-visible, .navtabs-chip:focus-visible, .navtabs-more:focus-visible{ outline:2px solid rgba(var(--brand-rgb),.35); outline-offset:1px; }
+  .navtabs-label{ max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+  .navtabs-chip{ border-color:var(--line); }
+  .navtabs-chip .navtabs-label{ max-width:180px; }
+  .navtabs-count{ font-size:11.5px; font-variant-numeric:tabular-nums; opacity:.65; }
+  .navtabs-section{
+    flex:0 0 auto; display:flex; align-items:center; gap:4px; padding:2px; padding-inline-start:12px;
+    border-radius:10px; border:1px solid var(--line);
+  }
+  .navtabs-section-label{
+    max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:11.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--text-dim); margin-inline-end:4px;
+  }
+  .navtabs-more{ height:28px; padding:0 9px; font-size:12px; font-variant-numeric:tabular-nums; border-color:var(--line); }
+  .navtabs-more[hidden]{ display:none; }
   /* progress bar — visibility/placement via --deck-progress-* (logical edges) */
   .progress{
     position:fixed; display:var(--deck-progress-display); inset-inline-start:0; height:3px;
@@ -866,7 +903,12 @@
     </div>
     <div class="brand">Brand.</div>
   </div>
-  <div style="display:flex;align-items:center;gap:24px;">
+  <nav class="navtabs" id="navTabs" aria-label="Slides">
+    <button type="button" class="navtabs-more" id="navTabsBefore" hidden></button>
+    <div class="navtabs-track" id="navTabsTrack"></div>
+    <button type="button" class="navtabs-more" id="navTabsAfter" hidden></button>
+  </nav>
+  <div style="display:flex;align-items:center;gap:24px;flex:0 0 auto;">
     <div class="deck-title">Presentation</div>
     <div class="chrome-theme-tools">
       <label class="theme-toggle" id="themeToggleWrap" title="Toggle appearance (A)">
@@ -1280,6 +1322,7 @@
     '--deck-progress-edge',
     '--deck-navdots-display',
     '--deck-navdots-edge',
+    '--deck-navtabs-display',
     '--deck-counter-display',
     '--deck-counter-inline',
     '--deck-arrows-display',
@@ -1338,6 +1381,7 @@
         'inline-end'
       ));
     }
+    if(typeof syncNavTabsWindow === 'function') syncNavTabsWindow();
   }
   function isSettingsShortcutEnabled(){
     var v = deckCssVar('--deck-settings-shortcut-enabled').trim().toLowerCase();
@@ -1525,7 +1569,7 @@
       '     --deck-clicker-toggle-display: none; --deck-settings-gear-display: none;',
       '     --deck-agenda-theme-hint-display: none; --deck-agenda-settings-hint-display: none;',
       '     --deck-settings-shortcut-enabled: 0;',
-      '   • Other --deck-* chrome tokens stay optional (omit to keep progress/dots/counter/arrows defaults).',
+      '   • Other --deck-* chrome tokens stay optional (omit to keep progress/dots/tabs/counter/arrows defaults).',
       '',
       '4. Dual theme (light + dark)',
       '   • :root { … } for brand + light surfaces, then html[data-theme="dark"] { … } for dark surface overrides.',
@@ -2490,6 +2534,195 @@
     })(i);
   }
 
+  /* ============ SLIDE TAB STRIP — top chrome, content slides only ============
+     One labelled tab per visible on-agenda slide (no slide numbers). Sections (agendaSection)
+     collapse to chips except the current one. Overflow: the track scrolls only when the
+     current tab or a neighbor would be clipped; hidden counts sit at both ends. */
+  var navTabsTrack = document.getElementById('navTabsTrack');
+  var navTabsBefore = document.getElementById('navTabsBefore');
+  var navTabsAfter = document.getElementById('navTabsAfter');
+  var navTabsSignature = null;
+  var NAV_TABS_FADE = '40px';
+  /* After an edge jump the current tab lands this far (fraction of track width) from the edge it was approaching. */
+  var NAV_TABS_LAND = 0.7;
+
+  function navTabsModel(){
+    var vis = visibleContentIndices();
+    var tabs = [];
+    vis.forEach(function(idx){
+      var t = slideTitles[idx - 1];
+      if(!t.showOnTitleAgenda) return;
+      tabs.push({ idx:idx, label:t.agendaTitle, section:t.agendaSection });
+    });
+    var currentIdx = -1;
+    if(current > 0){
+      for(var j = tabs.length - 1; j >= 0; j--){
+        if(tabs[j].idx <= current){ currentIdx = tabs[j].idx; break; }
+      }
+    }
+    var sectioned = tabs.some(function(t){ return !!t.section; });
+    var items = [];
+    tabs.forEach(function(t){
+      var last = items[items.length - 1];
+      if(!sectioned || !t.section) items.push({ type:'tab', tab:t });
+      else if(last && last.type === 'group' && last.section === t.section) last.tabs.push(t);
+      else items.push({ type:'group', section:t.section, tabs:[t] });
+    });
+    /* One-slide sections look like a label jammed against a tab — flatten to a plain tab. */
+    items = items.map(function(it){
+      if(it.type === 'group' && it.tabs.length === 1) return { type:'tab', tab:it.tabs[0] };
+      return it;
+    });
+    items.forEach(function(it){
+      if(it.type === 'group') it.expanded = it.tabs.some(function(t){ return t.idx === currentIdx; });
+    });
+    return { items:items, currentIdx:currentIdx };
+  }
+  function makeNavTabLabel(cls, text){
+    var s = document.createElement('span');
+    s.className = cls;
+    s.textContent = text;
+    return s;
+  }
+  function makeNavTab(t){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'navtabs-tab';
+    b.title = t.label;
+    b.setAttribute('data-slide-idx', String(t.idx));
+    b.appendChild(makeNavTabLabel('navtabs-label', t.label));
+    b.addEventListener('click', function(){ b.blur(); goTo(t.idx); });
+    return b;
+  }
+  function makeNavTabChip(group){
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'navtabs-chip';
+    c.title = group.section;
+    c.appendChild(makeNavTabLabel('navtabs-label', group.section));
+    c.appendChild(makeNavTabLabel('navtabs-count', String(group.tabs.length)));
+    var first = group.tabs[0].idx;
+    c.addEventListener('click', function(){ c.blur(); goTo(first); });
+    return c;
+  }
+  function makeNavTabSection(group){
+    var g = document.createElement('div');
+    g.className = 'navtabs-section';
+    g.setAttribute('role', 'group');
+    g.setAttribute('aria-label', group.section);
+    var lab = makeNavTabLabel('navtabs-section-label', group.section);
+    lab.title = group.section;
+    g.appendChild(lab);
+    group.tabs.forEach(function(t){ g.appendChild(makeNavTab(t)); });
+    return g;
+  }
+  function renderNavTabs(){
+    if(!navTabsTrack) return;
+    var model = navTabsModel();
+    var sig = JSON.stringify(model.items.map(function(it){
+      var tabKeys = (it.type === 'tab' ? [it.tab] : it.tabs).map(function(t){ return t.idx; }).join(',');
+      return it.type === 'tab' ? tabKeys : [it.section, !!it.expanded, tabKeys];
+    }));
+    if(sig !== navTabsSignature){
+      navTabsSignature = sig;
+      navTabsTrack.textContent = '';
+      model.items.forEach(function(it){
+        if(it.type === 'tab') navTabsTrack.appendChild(makeNavTab(it.tab));
+        else navTabsTrack.appendChild(it.expanded ? makeNavTabSection(it) : makeNavTabChip(it));
+      });
+    }
+    Array.prototype.forEach.call(navTabsTrack.querySelectorAll('.navtabs-tab'), function(b){
+      var on = Number(b.getAttribute('data-slide-idx')) === model.currentIdx;
+      b.classList.toggle('is-current', on);
+      if(on) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    syncNavTabsWindow();
+  }
+  function navTabsItems(){
+    return Array.prototype.slice.call(navTabsTrack.querySelectorAll('.navtabs-tab, .navtabs-chip, .navtabs-section-label'));
+  }
+  function navTabsIsRtl(){
+    return getComputedStyle(navTabsTrack).direction === 'rtl';
+  }
+  function setNavTabsMore(btn, n, glyph){
+    if(!btn) return;
+    btn.hidden = n <= 0;
+    btn.textContent = n > 0 ? (glyph === '‹' ? '‹ ' + n : n + ' ›') : '';
+    btn.title = n > 0 ? n + ' more' : '';
+  }
+  /* Counts and fades from live layout; also runs on track scroll so smooth scrolling settles them. */
+  function updateNavTabsOverflow(){
+    if(!navTabsTrack) return;
+    var tr = navTabsTrack.getBoundingClientRect();
+    var hiddenL = 0, hiddenR = 0, clipL = false, clipR = false;
+    if(tr.width){
+      navTabsItems().forEach(function(el){
+        if(el.classList.contains('navtabs-section-label')) return;
+        var r = el.getBoundingClientRect();
+        if(r.right <= tr.left + 1) hiddenL++;
+        else if(r.left >= tr.right - 1) hiddenR++;
+        if(r.left < tr.left - 1) clipL = true;
+        if(r.right > tr.right + 1) clipR = true;
+      });
+    }
+    navTabsTrack.style.setProperty('--navtabs-fade-l', clipL ? NAV_TABS_FADE : '0px');
+    navTabsTrack.style.setProperty('--navtabs-fade-r', clipR ? NAV_TABS_FADE : '0px');
+    var rtl = navTabsIsRtl();
+    setNavTabsMore(navTabsBefore, rtl ? hiddenR : hiddenL, rtl ? '›' : '‹');
+    setNavTabsMore(navTabsAfter, rtl ? hiddenL : hiddenR, rtl ? '‹' : '›');
+  }
+  function navTabsScrollBounds(){
+    var max = Math.max(0, navTabsTrack.scrollWidth - navTabsTrack.clientWidth);
+    return navTabsIsRtl() ? [-max, 0] : [0, max];
+  }
+  function scrollNavTabsTo(left){
+    var b = navTabsScrollBounds();
+    left = Math.min(b[1], Math.max(b[0], left));
+    if(Math.abs(left - navTabsTrack.scrollLeft) < 1) return;
+    if(typeof navTabsTrack.scrollTo === 'function') navTabsTrack.scrollTo({ left:left, behavior:'smooth' });
+    else navTabsTrack.scrollLeft = left;
+  }
+  /* Edge-follow: move only when the current tab (plus one neighbor each side) would be clipped,
+     then jump so it sits ~30% in from the opposite edge — several advances before the next move. */
+  function syncNavTabsWindow(){
+    if(!navTabsTrack) return;
+    var tr = navTabsTrack.getBoundingClientRect();
+    if(current === 0 || !tr.width || !navTabsTrack.clientWidth){ updateNavTabsOverflow(); return; }
+    var cur = navTabsTrack.querySelector('.navtabs-tab.is-current');
+    if(cur){
+      var scale = tr.width / navTabsTrack.clientWidth;
+      var items = navTabsItems();
+      var at = items.indexOf(cur);
+      var span = [items[at - 1], cur, items[at + 1]].filter(Boolean).map(function(el){ return el.getBoundingClientRect(); });
+      var left = Math.min.apply(null, span.map(function(r){ return r.left; }));
+      var right = Math.max.apply(null, span.map(function(r){ return r.right; }));
+      if(right - left > tr.width){
+        var only = cur.getBoundingClientRect();
+        left = only.left; right = only.right;
+      }
+      var pad = parseFloat(NAV_TABS_FADE);
+      var cr = cur.getBoundingClientRect();
+      var delta = 0;
+      if(left < tr.left + pad) delta = cr.right - (tr.left + tr.width * NAV_TABS_LAND);
+      else if(right > tr.right - pad) delta = cr.left - (tr.right - tr.width * NAV_TABS_LAND);
+      if(delta) scrollNavTabsTo(navTabsTrack.scrollLeft + delta / scale);
+    }
+    updateNavTabsOverflow();
+  }
+  function pageNavTabs(towardInlineStart){
+    var step = navTabsTrack.clientWidth * 0.8;
+    var physLeft = towardInlineStart !== navTabsIsRtl();
+    scrollNavTabsTo(navTabsTrack.scrollLeft + (physLeft ? -step : step));
+  }
+  if(navTabsTrack){
+    navTabsTrack.addEventListener('scroll', updateNavTabsOverflow, { passive:true });
+    if(navTabsBefore) navTabsBefore.addEventListener('click', function(){ navTabsBefore.blur(); pageNavTabs(true); });
+    if(navTabsAfter) navTabsAfter.addEventListener('click', function(){ navTabsAfter.blur(); pageNavTabs(false); });
+    if(typeof ResizeObserver === 'function') new ResizeObserver(function(){ syncNavTabsWindow(); }).observe(navTabsTrack);
+    window.addEventListener('resize', syncNavTabsWindow);
+  }
+
   function update(){
     slidesEls.forEach(function(s,idx){
       s.classList.toggle('active', idx===current);
@@ -2510,6 +2743,7 @@
     }
     if(current === 0) curNum.textContent = '00';
     else curNum.textContent = pos > 0 ? pad2(pos) : '—';
+    renderNavTabs();
   }
   /* ?slide=<data-slide key>; a bare number is read as the Nth visible content slide.
      ?step=<zero-based index> for the *current* slide only; omitted when 0 / no steps. */

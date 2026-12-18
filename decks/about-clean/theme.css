@@ -14,6 +14,7 @@
   --deck-progress-edge: block-end;               /* block-start | block-end */
   --deck-navdots-display: none;                  /* flex | none */
   --deck-navdots-edge: inline-start;             /* inline-end | inline-start */
+  --deck-navtabs-display: none;                  /* flex | none */
   --deck-counter-display: none;                  /* block | none */
   --deck-counter-inline: inline-end;             /* inline-start | inline-end */
   --deck-arrows-display: none;                   /* flex | none */

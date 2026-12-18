@@ -13,6 +13,7 @@
    * • Settings gear — --deck-settings-gear-display: none to hide header gear button.
    * • Agenda T/C hints — --deck-agenda-theme-hint-display / --deck-agenda-settings-hint-display: none (use grid|none, not flex).
    * • C shortcut — opens Settings. --deck-settings-shortcut-enabled: 0 disables it only while the gear is visible; a hidden gear does not lock C out.
+   * • Nav dots / slide tabs — --deck-navdots-display and --deck-navtabs-display are independent: show dots, tabs (top chrome, content slides only), both, or neither.
    * • Deck chrome block (below) — optional in theme.css. Shell defaults are good for most decks; omit the block to keep them. Override only the --deck-* tokens you need (theme bake or Settings override; not deck.json settings). Placement enums use block-start|block-end and inline-start|inline-end only (no left/right).
    */
   /* Layout tokens — outside the theme region so a baked theme that omits them keeps them; a theme may still override them. */
@@ -37,6 +38,7 @@
     --deck-progress-edge:block-start;              /* block-start | block-end */
     --deck-navdots-display:flex;                   /* flex | none */
     --deck-navdots-edge:inline-end;                /* inline-end | inline-start */
+    --deck-navtabs-display:flex;                   /* flex | none */
     --deck-counter-display:block;                  /* block | none */
     --deck-counter-inline:inline-start;            /* inline-start | inline-end */
     --deck-arrows-display:flex;                    /* flex | none */

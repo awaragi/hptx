@@ -24,11 +24,11 @@ interface SlideModule {
   title?: string;
   /** Icon name from `Deck.iconPaths` for the agenda tile. Defaults to `compass`. */
   icon?: string;
-  /** Agenda tile label when it should differ from `title`. */
+  /** Agenda tile and slide-tab label when it should differ from `title`. */
   agendaTitle?: string;
-  /** Agenda group heading; consecutive slides with the same value share a group. */
+  /** Agenda group heading and slide-tab section; consecutive slides with the same value share a group. */
   agendaSection?: string;
-  /** Set to false to leave the slide off the agenda (home page and `M` drawer; `⇧M` still lists it). Defaults to true. */
+  /** Set to false to leave the slide off the agenda (home page, `M` drawer, slide tabs; `⇧M` still lists it). Defaults to true. */
   showOnTitleAgenda?: boolean;
   /**
    * Optional estimated speaking time in whole minutes. Shown as a static

@@ -135,6 +135,14 @@ Agenda fields: `title`, `icon` (a key of `D.iconPaths`), `agendaTitle`,
 `agendaSection`, `showOnTitleAgenda` (false leaves the slide off the home page
 agenda and the `M` drawer; `⇧M` still lists it).
 
+The same fields drive the **slide tab strip** in the top chrome (content slides
+only): one labelled tab (`agendaTitle`, else `title`) per visible on-agenda
+slide — no slide number on the strip. When any slide sets `agendaSection`,
+consecutive slides of a multi-slide section collapse into one chip and only
+the current section expands; a one-slide section stays a plain tab. A slide
+with `showOnTitleAgenda: false` gets no tab and highlights the tab before it.
+Long labels truncate; hover shows the full label.
+
 ## Cover and home page
 
 The shell always renders a **home page** as the first page of the deck (key
@@ -265,7 +273,9 @@ style tag on top of both.
   `html[data-theme="dark"]`.
 - **Deck chrome tokens** (`--deck-*`): optional show/hide and logical
   placement for shell chrome (theme / timer / clicker toggles, settings gear,
-  agenda hints, progress bar, nav dots, slide counter, prev/next arrows).
+  agenda hints, progress bar, nav dots, slide tab strip, slide counter,
+  prev/next arrows). `--deck-navdots-display` and `--deck-navtabs-display`
+  are independent, so a theme can show dots, tabs, both, or neither.
   Shell defaults are good for most decks — omit them in `theme.css` unless
   you need to change chrome. Theme / timer / clicker toggles use the same
   lock pattern (`flex` \| `none`): `none` hides the control and disables the
